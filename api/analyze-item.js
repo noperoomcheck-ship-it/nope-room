@@ -306,14 +306,22 @@ function mapSupabaseRowToItem(row) {
   };
 }
 
+function buildSupabaseAuthHeaders() {
+  if (SUPABASE_SERVICE_KEY) {
+    const headers = { apikey: SUPABASE_SERVICE_KEY };
+    if (SUPABASE_SERVICE_KEY.startsWith('eyJ')) {
+      headers.Authorization = `Bearer ${SUPABASE_SERVICE_KEY}`;
+    }
+    return headers;
+  }
+  return { apikey: SUPABASE_PUBLIC_KEY };
+}
+
 async function lookupSupabaseCache(cacheKey) {
   if (!SUPABASE_URL || !SUPABASE_PUBLIC_KEY || !cacheKey) return null;
   try {
     const endpoint = `${SUPABASE_URL}/rest/v1/products?cache_key=eq.${encodeURIComponent(cacheKey)}&select=*&limit=1`;
-    const headers = { apikey: SUPABASE_PUBLIC_KEY };
-    if (SUPABASE_SERVICE_KEY) {
-      headers.Authorization = `Bearer ${SUPABASE_SERVICE_KEY}`;
-    }
+    const headers = buildSupabaseAuthHeaders();
     const res = await fetch(endpoint, {
       signal: AbortSignal.timeout(2500),
       headers
@@ -327,8 +335,7 @@ async function lookupSupabaseCache(cacheKey) {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          apikey: SUPABASE_PUBLIC_KEY,
-          Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`
+          ...headers
         },
         body: JSON.stringify({
           hit_count: Number(row.hit_count || 1) + 1,
@@ -343,15 +350,14 @@ async function lookupSupabaseCache(cacheKey) {
 }
 
 async function saveSupabaseCache(cacheKey, item, sourceKind, cleanUrl) {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !cacheKey || !item) return;
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !cacheKey || !item) return false;
   try {
-    await fetch(`${SUPABASE_URL}/rest/v1/products?on_conflict=cache_key`, {
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/products?on_conflict=cache_key`, {
       method: 'POST',
       signal: AbortSignal.timeout(2500),
       headers: {
         'Content-Type': 'application/json',
-        apikey: SUPABASE_PUBLIC_KEY,
-        Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
+        ...buildSupabaseAuthHeaders(),
         Prefer: 'resolution=merge-duplicates'
       },
       body: JSON.stringify({
@@ -377,8 +383,9 @@ async function saveSupabaseCache(cacheKey, item, sourceKind, cleanUrl) {
         last_accessed_at: new Date().toISOString()
       })
     });
+    return resp.ok;
   } catch {
-    // Non-blocking cache write
+    return false;
   }
 }
 
@@ -702,8 +709,9 @@ module.exports = async function handler(req, res) {
     }
 
     // 3) Save into Supabase public.products when service key is available
+    let cacheSaved = false;
     if (cacheKey && !hasImage && (geminiItem || meta.title || rawQuery.length >= 2)) {
-      await saveSupabaseCache(cacheKey, item, sourceKind, cleanUrl);
+      cacheSaved = await saveSupabaseCache(cacheKey, item, sourceKind, cleanUrl);
     }
 
     const engineLabel = geminiItem
@@ -715,6 +723,7 @@ module.exports = async function handler(req, res) {
       source: sourceKind,
       engineLabel,
       cached: false,
+      cacheSaved,
       detectedTitle: meta.title || item.name || '',
       descriptionSnippet: meta.description ? meta.description.slice(0, 180) : '',
       host: meta.host || '',
