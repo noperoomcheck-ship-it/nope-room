@@ -22,12 +22,12 @@ import {
   getRoomBaseRescue,
   ALT_ITEM_MAP,
   RESCUE_PATCH_RULES
-} from './data/app-data.js?v=nope106';
-import { QUIZ_VISUAL_PHOTOS } from './data/quiz-visuals.js?v=nope106';
-import { AFFILIATE_CONFIG } from './data/affiliate-links.js?v=nope106';
-import { SUPABASE_CONFIG } from './data/supabase-config.js?v=nope106';
-import { ANALYTICS_CONFIG } from './data/analytics-config.js?v=nope106';
-import { BRAND_TRENDS } from './data/brand-trends.js?v=nope106';
+} from './data/app-data.js?v=nope107';
+import { QUIZ_VISUAL_PHOTOS } from './data/quiz-visuals.js?v=nope107';
+import { AFFILIATE_CONFIG } from './data/affiliate-links.js?v=nope107';
+import { SUPABASE_CONFIG } from './data/supabase-config.js?v=nope107';
+import { ANALYTICS_CONFIG } from './data/analytics-config.js?v=nope107';
+import { BRAND_TRENDS } from './data/brand-trends.js?v=nope107';
 
 const KAKAO_LOGO_SVG = `<svg class="share-brand-ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.85 5.31 4.63 6.72l-1.08 3.96a.45.45 0 0 0 .67.5l4.6-3.04c.38.04.78.06 1.18.06 5.52 0 10-3.58 10-8s-4.48-8-10-8Z"/></svg>`;
 const INSTA_LOGO_SVG = `<svg class="share-brand-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>`;
@@ -4305,7 +4305,7 @@ function hasLocalServerApi() {
 
 async function refreshAutoCollectedItems() {
   renderAutoCollectedChips();
-  if (location.protocol.startsWith('http') && hasLocalServerApi()) {
+  if (location.protocol.startsWith('http')) {
     try {
       const res = await fetch('/api/auto-items');
       if (res.ok) {
@@ -4313,7 +4313,7 @@ async function refreshAutoCollectedItems() {
         renderAutoCollectedChips(data.items || []);
       }
     } catch {
-      // Static server mode without Python API: localStorage list stays active
+      // Fallback gracefully when API is unavailable
     }
   }
 }
@@ -4594,6 +4594,12 @@ async function runScannerSearch() {
     }
     if (data.item) {
       analyzedItem = data.item;
+      if (Array.isArray(data.youtubeVideos) && data.youtubeVideos.length && !Array.isArray(analyzedItem.youtubeVideos)) {
+        analyzedItem.youtubeVideos = data.youtubeVideos;
+      }
+      if (urlInfo.isUrl && !analyzedItem.sourceUrl) {
+        analyzedItem.sourceUrl = urlInfo.url;
+      }
       engineLabel = data.engineLabel || '실시간 스펙·후기 요약';
     } else {
       const detectedTitle = String(data.detectedTitle || '').trim();
@@ -4853,6 +4859,46 @@ function renderComparePickerList() {
   });
 }
 
+function evaluateCompareInteriorFit(itemA, itemB, savedProfile) {
+  const targetTone = (savedProfile && savedProfile.toneId) || state.matcherTone || 'white-minimal';
+  const targetToneLabel = getToneLabel(targetTone);
+
+  const evalSingle = (it) => {
+    const tones = Array.isArray(it.tones) ? it.tones.filter(Boolean) : [];
+    if (!tones.length) {
+      return { text: '수납 배치 시 톤 무관', cls: '', tones: [] };
+    }
+    const toneNames = tones.slice(0, 2).map(getToneLabel).join(' · ');
+    if (tones[0] === targetTone) {
+      return { text: `'${targetToneLabel}' 톤 일치`, cls: 'compare-win', tones };
+    }
+    if (tones.includes(targetTone)) {
+      return { text: `'${targetToneLabel}' 무난히 조화 (${toneNames})`, cls: 'compare-win', tones };
+    }
+    return { text: `톤 다름 주의 (${toneNames})`, cls: 'compare-lose', tones };
+  };
+
+  const left = evalSingle(itemA);
+  const right = evalSingle(itemB);
+  const shared = left.tones.filter((t) => right.tones.includes(t));
+
+  let pairSummary = '';
+  let pairToneCls = 'is-good';
+  if (!left.tones.length || !right.tones.length) {
+    pairSummary = '생활·수납용품과 조합 시 서랍·가림 배치만 맞추면 기존 방 분위기를 해치지 않습니다.';
+    pairToneCls = 'is-neutral';
+  } else if (shared.includes(targetTone)) {
+    pairSummary = `두 제품 모두 내 방 '${targetToneLabel}' 톤과 맞물려 한 공간에 두어도 이질감이 적습니다.`;
+  } else if (shared.length) {
+    pairSummary = `두 제품은 '${getToneLabel(shared[0])}' 계열로 서로 잘 어울립니다. (내 방 '${targetToneLabel}' 기준 확인)`;
+  } else {
+    pairSummary = `색감·마감 무드가 다릅니다 (${getToneLabel(left.tones[0])} vs ${getToneLabel(right.tones[0])}). 큰 가구 1개 기준으로 톤을 맞추세요.`;
+    pairToneCls = 'is-caution';
+  }
+
+  return { targetToneLabel, left, right, pairSummary, pairToneCls };
+}
+
 function renderCompareView() {
   const outEl = document.getElementById('compare-output');
   if (!outEl) return;
@@ -4943,6 +4989,7 @@ function renderCompareView() {
     const goodTextB = trimWholeClause(itemB.goodLine || itemB.oneLiner || '', 42);
     const checkTextA = trimWholeClause(itemA.checkLine || (itemA.checks && itemA.checks[0]) || '특이 주의 없음', 42);
     const checkTextB = trimWholeClause(itemB.checkLine || (itemB.checks && itemB.checks[0]) || '특이 주의 없음', 42);
+    const interiorFit = evaluateCompareInteriorFit(itemA, itemB, savedProfile);
 
     const compareRows = [
       {
@@ -4956,6 +5003,12 @@ function renderCompareView() {
         same: resA.evidence.grade === resB.evidence.grade,
         leftHtml: `<span class="evidence-mini-pill ${resA.evidence.cls}">${escapeHtml(resA.evidence.shortLabel)}</span>`,
         rightHtml: `<span class="evidence-mini-pill ${resB.evidence.cls}">${escapeHtml(resB.evidence.shortLabel)}</span>`
+      },
+      {
+        label: `인테리어 조화 (${escapeHtml(interiorFit.targetToneLabel)})`,
+        same: interiorFit.left.text === interiorFit.right.text,
+        leftHtml: `<strong class="${interiorFit.left.cls}" style="font-size:12px;line-height:1.4;">${escapeHtml(interiorFit.left.text)}</strong>`,
+        rightHtml: `<strong class="${interiorFit.right.cls}" style="font-size:12px;line-height:1.4;">${escapeHtml(interiorFit.right.text)}</strong>`
       },
       {
         label: '가격대',
@@ -5024,6 +5077,11 @@ function renderCompareView() {
             ${row.rightHtml}
           </div>
         `).join('') : `<div class="compare-row" style="grid-template-columns:1fr;text-align:center;"><span class="text-secondary" style="font-size:13px;">두 제품의 주요 지표가 모두 동일합니다.</span></div>`}
+      </div>
+
+      <div class="compare-interior-banner ${interiorFit.pairToneCls}">
+        <strong>공간 · 톤 조화 분석 (${escapeHtml(interiorFit.targetToneLabel)} 기준)</strong>
+        <p>${escapeHtml(interiorFit.pairSummary)}</p>
       </div>
 
       <div class="compare-winner-banner">
@@ -8204,6 +8262,6 @@ if ('serviceWorker' in navigator) {
       caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
     }
   } else {
-    navigator.serviceWorker.register('./sw.js?v=nope106').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=nope107').catch(() => {});
   }
 }
