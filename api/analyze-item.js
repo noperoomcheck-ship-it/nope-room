@@ -391,7 +391,7 @@ async function saveSupabaseCache(cacheKey, item, sourceKind, cleanUrl) {
 
 async function analyzeWithGemini({ query, rawUrl, meta, youtubeVideos, imageBase64, mimeType, imageNote, roomProfile }) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-  if (!apiKey) return null;
+  if (!apiKey) return { item: null, aiStatus: 'no_key' };
 
   const ytLines = (youtubeVideos || [])
     .slice(0, 4)
@@ -465,59 +465,79 @@ async function analyzeWithGemini({ query, rawUrl, meta, youtubeVideos, imageBase
     required: ['brand', 'name', 'category', 'verdict', 'priceTier', 'chips', 'oneLiner', 'specs', 'goodLine', 'checkLine', 'tones', 'altName', 'altSearchKeyword']
   };
 
-  try {
-    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
-      method: 'POST',
-      signal: AbortSignal.timeout(16000),
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey
-      },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: schema,
-          temperature: 0.25
+  const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.5-flash'];
+  let lastErrStatus = 'unknown_error';
+
+  for (const modelId of modelsToTry) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`, {
+        method: 'POST',
+        signal: AbortSignal.timeout(7000),
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: schema,
+            temperature: 0.25
+          }
+        })
+      });
+      if (!res.ok) {
+        let errCode = `http_${res.status}`;
+        try {
+          const errJson = await res.json();
+          const msg = errJson?.error?.message || '';
+          if (msg) errCode = `${errCode}:${msg.slice(0, 60)}`;
+        } catch {
+          // ignore error body parse failure
         }
-      })
-    });
-    if (!res.ok) return null;
-    const payload = await res.json();
-    const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) return null;
-    const parsed = JSON.parse(rawText);
-    const specs = sanitizeSpecs(parsed.specs);
-    const tones = (parsed.tones || []).filter((t) => VALID_TONES.includes(t));
-    const chips = (parsed.chips || []).map((c) => String(c).slice(0, 18)).slice(0, 3);
-    const deepSpecs = Array.isArray(parsed.deepSpecs) ? parsed.deepSpecs.slice(0, 5) : [];
-    const item = {
-      brand: String(parsed.brand || meta.host || 'GEMINI 분석').slice(0, 50),
-      name: String(parsed.name || meta.title || query || '실시간 분석 상품').slice(0, 90),
-      category: VALID_CATEGORIES.includes(parsed.category) ? parsed.category : inferCategoryServer(`${query} ${meta.title}`),
-      verdict: ['PASS', 'WARN', 'NOPE'].includes(parsed.verdict) ? parsed.verdict : 'WARN',
-      priceTier: String(parsed.priceTier || '실시간 판독').slice(0, 32),
-      chips,
-      oneLiner: String(parsed.oneLiner || '').slice(0, 200),
-      specs,
-      goodLine: String(parsed.goodLine || '').slice(0, 200),
-      checkLine: String(parsed.checkLine || '').slice(0, 200),
-      checks: [parsed.oneLiner, parsed.checkLine].filter(Boolean),
-      deepSpecs,
-      tones: tones.length ? tones : ['white-minimal'],
-      altName: String(parsed.altName || '').slice(0, 90),
-      altSearchKeyword: String(parsed.altSearchKeyword || parsed.name || query).slice(0, 80),
-      reviewPulse: {
-        market: (youtubeVideos && youtubeVideos.length) ? '유튜브 · 쇼핑몰 교차 요약' : 'AI 스펙·후기 판독',
-        ratingSummary: meta.host ? `${meta.host} · AI 스펙 해부` : 'AI 실시간 스펙 해부',
-        praised: parsed.praised || parsed.goodLine || '',
-        complaint: parsed.complaint || ''
+        lastErrStatus = `${modelId}:${errCode}`;
+        continue;
       }
-    };
-    return item;
-  } catch {
-    return null;
+      const payload = await res.json();
+      const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) {
+        lastErrStatus = `${modelId}:empty_text`;
+        continue;
+      }
+      const parsed = JSON.parse(rawText);
+      const specs = sanitizeSpecs(parsed.specs);
+      const tones = (parsed.tones || []).filter((t) => VALID_TONES.includes(t));
+      const chips = (parsed.chips || []).map((c) => String(c).slice(0, 18)).slice(0, 3);
+      const deepSpecs = Array.isArray(parsed.deepSpecs) ? parsed.deepSpecs.slice(0, 5) : [];
+      const item = {
+        brand: String(parsed.brand || meta.host || 'GEMINI 분석').slice(0, 50),
+        name: String(parsed.name || meta.title || query || '실시간 분석 상품').slice(0, 90),
+        category: VALID_CATEGORIES.includes(parsed.category) ? parsed.category : inferCategoryServer(`${query} ${meta.title}`),
+        verdict: ['PASS', 'WARN', 'NOPE'].includes(parsed.verdict) ? parsed.verdict : 'WARN',
+        priceTier: String(parsed.priceTier || '실시간 판독').slice(0, 32),
+        chips,
+        oneLiner: String(parsed.oneLiner || '').slice(0, 200),
+        specs,
+        goodLine: String(parsed.goodLine || '').slice(0, 200),
+        checkLine: String(parsed.checkLine || '').slice(0, 200),
+        checks: [parsed.oneLiner, parsed.checkLine].filter(Boolean),
+        deepSpecs,
+        tones: tones.length ? tones : ['white-minimal'],
+        altName: String(parsed.altName || '').slice(0, 90),
+        altSearchKeyword: String(parsed.altSearchKeyword || parsed.name || query).slice(0, 80),
+        reviewPulse: {
+          market: (youtubeVideos && youtubeVideos.length) ? '유튜브 · 쇼핑몰 교차 요약' : 'AI 스펙·후기 판독',
+          ratingSummary: meta.host ? `${meta.host} · AI 스펙 해부` : 'AI 실시간 스펙 해부',
+          praised: parsed.praised || parsed.goodLine || '',
+          complaint: parsed.complaint || ''
+        }
+      };
+      return { item, aiStatus: `ok:${modelId}` };
+    } catch (err) {
+      lastErrStatus = `${modelId}:${err && err.name ? err.name : 'fetch_error'}`;
+    }
   }
+  return { item: null, aiStatus: lastErrStatus };
 }
 
 function analyzeViaServerRules({ query, rawUrl, meta, imageNote, hasImage, roomProfile, youtubeVideos }) {
@@ -674,8 +694,8 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    // 2) Try Gemini 2.5 Flash live analysis (if GEMINI_API_KEY is configured), else server rule engine
-    const geminiItem = await analyzeWithGemini({
+    // 2) Try Gemini live analysis (if GEMINI_API_KEY is configured), else server rule engine
+    const aiRes = await analyzeWithGemini({
       query: rawQuery,
       rawUrl: cleanUrl,
       meta,
@@ -685,6 +705,8 @@ module.exports = async function handler(req, res) {
       imageNote,
       roomProfile
     });
+    const geminiItem = aiRes ? aiRes.item : null;
+    const aiStatus = aiRes ? aiRes.aiStatus : 'skipped';
 
     const sourceKind = geminiItem ? 'gemini_live' : 'rule_fallback';
     const item = geminiItem || analyzeViaServerRules({
@@ -722,6 +744,7 @@ module.exports = async function handler(req, res) {
       item,
       source: sourceKind,
       engineLabel,
+      aiStatus,
       cached: false,
       cacheSaved,
       detectedTitle: meta.title || item.name || '',
