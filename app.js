@@ -22,12 +22,12 @@ import {
   getRoomBaseRescue,
   ALT_ITEM_MAP,
   RESCUE_PATCH_RULES
-} from './data/app-data.js?v=nope104';
-import { QUIZ_VISUAL_PHOTOS } from './data/quiz-visuals.js?v=nope104';
-import { AFFILIATE_CONFIG } from './data/affiliate-links.js?v=nope104';
-import { SUPABASE_CONFIG } from './data/supabase-config.js?v=nope104';
-import { ANALYTICS_CONFIG } from './data/analytics-config.js?v=nope104';
-import { BRAND_TRENDS } from './data/brand-trends.js?v=nope104';
+} from './data/app-data.js?v=nope105';
+import { QUIZ_VISUAL_PHOTOS } from './data/quiz-visuals.js?v=nope105';
+import { AFFILIATE_CONFIG } from './data/affiliate-links.js?v=nope105';
+import { SUPABASE_CONFIG } from './data/supabase-config.js?v=nope105';
+import { ANALYTICS_CONFIG } from './data/analytics-config.js?v=nope105';
+import { BRAND_TRENDS } from './data/brand-trends.js?v=nope105';
 
 const KAKAO_LOGO_SVG = `<svg class="share-brand-ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.85 5.31 4.63 6.72l-1.08 3.96a.45.45 0 0 0 .67.5l4.6-3.04c.38.04.78.06 1.18.06 5.52 0 10-3.58 10-8s-4.48-8-10-8Z"/></svg>`;
 const INSTA_LOGO_SVG = `<svg class="share-brand-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>`;
@@ -47,9 +47,42 @@ const STORAGE_KEYS = {
   analytics: 'nope_analytics_v1',
   homeRotation: 'nope_home_rot_v1',
   interestDomain: 'nope_interest_domain_v1',
+  userWeights: 'nope_user_weights_v1',
   legalConsent: 'nope_legal_consent_v1',
   feedback: 'nope_feedback_v1'
 };
+
+const USER_WEIGHT_PRESETS = [
+  { id: 'balanced', label: '균형 기본', dust: 1, deposit: 1, trouble: 1 },
+  { id: 'lazy', label: '청소 귀찮음 회피', dust: 3, deposit: 1, trouble: 1 },
+  { id: 'deposit', label: '월세·원상복구 최우선', dust: 1, deposit: 3, trouble: 1 },
+  { id: 'durable', label: '내구성·고장 적음', dust: 1, deposit: 1, trouble: 3 }
+];
+
+function loadUserWeights() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.userWeights) || 'null');
+    if (raw && typeof raw === 'object') {
+      return {
+        presetId: raw.presetId || 'balanced',
+        dust: Math.min(3, Math.max(1, Number(raw.dust) || 1)),
+        deposit: Math.min(3, Math.max(1, Number(raw.deposit) || 1)),
+        trouble: Math.min(3, Math.max(1, Number(raw.trouble) || 1))
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { presetId: 'balanced', dust: 1, deposit: 1, trouble: 1 };
+}
+
+function saveUserWeights(weights) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.userWeights, JSON.stringify(weights));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function loadHomeInterestDomain() {
   try {
@@ -69,7 +102,9 @@ const state = {
   homePreAnswers: [],
   homeRotationOffset: 0,
   homeInterestDomain: loadHomeInterestDomain(),
+  userWeights: loadUserWeights(),
   scannerMode: 'search',
+  scannerSort: 'default',
   selectedFilter: '전체',
   selectedVerdict: 'ALL',
   activePassRuleId: '',
@@ -290,6 +325,7 @@ function applyTraitExcludeStateChange() {
   saveExcludedTraits();
   syncReportTraitButtons();
   renderExcludeTraitsBars();
+  renderScannerPersonalizeBar();
   updateSavedProfileBadge();
   if (scannerResults && !scannerResults.classList.contains('hidden')) {
     renderItems();
@@ -381,6 +417,7 @@ function renderExcludeTraitsBars() {
       toggleBtn.addEventListener('click', () => {
         state.excludeResultsExpanded = !state.excludeResultsExpanded;
         renderExcludeTraitsBars();
+  renderScannerPersonalizeBar();
       });
     }
     const clearBtn = el.querySelector('.exclude-bar-clear');
@@ -576,6 +613,7 @@ function clearAllUserDataAndReset() {
   updateWishlistBadge();
   updateAuthBadge();
   renderExcludeTraitsBars();
+  renderScannerPersonalizeBar();
   renderScannerProfileNudge();
   renderToneMatcher();
   renderCompareView();
@@ -1801,6 +1839,7 @@ function finalizeRoomAnalysis() {
   renderCompareView();
   renderScannerProfileNudge();
   renderExcludeTraitsBars();
+  renderScannerPersonalizeBar();
   renderCycleAlarms();
   renderChecklist();
 
@@ -2553,6 +2592,7 @@ document.getElementById('scanner-reset-btn').addEventListener('click', () => {
   searchInput.value = '';
   customOutEl.innerHTML = '';
   renderExcludeTraitsBars();
+  renderScannerPersonalizeBar();
 });
 
 function renderCategoryChips() {
@@ -2931,11 +2971,146 @@ function renderScannerProfileNudge() {
   }
 }
 
+function computeItemEvidenceMeta(item) {
+  if (!item) return { grade: 'C', shortLabel: '근거 C', badgeText: '기본 판독 · 구매 전 후기 확인 권장', cls: 'is-grade-c', sources: ['기본 스펙 규칙'] };
+  const sources = [];
+  const hasOrganicCreator = Boolean(item.creatorPick && item.creatorPick.source && item.creatorPick.sponsored === false);
+  const hasAnyCreator = Boolean(item.creatorPick && item.creatorPick.source);
+  const hasReviewPulse = Boolean(item.reviewPulse && (item.reviewPulse.praised || item.reviewPulse.complaint || item.reviewPulse.ratingSummary));
+  const hasDeepSpecs = Array.isArray(item.deepSpecs) && item.deepSpecs.length >= 2;
+  const hasYtVideos = Array.isArray(item.youtubeVideos) && item.youtubeVideos.length > 0;
+
+  if (hasOrganicCreator) sources.push('비협찬 크리에이터');
+  else if (hasAnyCreator) sources.push('유튜브 리뷰');
+  if (hasReviewPulse) sources.push(item.reviewPulse.market || '실사용 후기 요약');
+  if (hasDeepSpecs) sources.push('핵심 스펙 데이터');
+  if (hasYtVideos) sources.push(`유튜브 영상 ${item.youtubeVideos.length}건`);
+  if (!sources.length) {
+    sources.push(item.id === 'custom-scan' ? '링크·키워드 추정' : '기본 스펙 규칙');
+  }
+
+  if (!item.isGenericFallback && ((hasOrganicCreator && hasReviewPulse) || (hasReviewPulse && hasDeepSpecs && hasAnyCreator) || (hasYtVideos && hasReviewPulse))) {
+    return { grade: 'A', shortLabel: '근거 A', badgeText: '근거 A · 다중 출처 교차 검증', cls: 'is-grade-a', sources };
+  }
+  if (!item.isGenericFallback && (hasReviewPulse || hasAnyCreator || hasDeepSpecs || hasYtVideos)) {
+    return { grade: 'B', shortLabel: '근거 B', badgeText: '근거 B · 스펙·후기 대조', cls: 'is-grade-b', sources };
+  }
+  return { grade: 'C', shortLabel: '근거 C', badgeText: '근거 C · 기본 판독 (구매 전 실후기 확인 권장)', cls: 'is-grade-c', sources };
+}
+
+function calcPersonalizedItemScore(item, savedProfile = null, weights = state.userWeights) {
+  const baseByVerdict = item.verdict === 'PASS' ? 84 : (item.verdict === 'WARN' ? 64 : 40);
+  const specs = item.specs || { dust: 3, deposit: 3, trouble: 3 };
+  const wDust = Number((weights && weights.dust) || 1);
+  const wDep = Number((weights && weights.deposit) || 1);
+  const wTrb = Number((weights && weights.trouble) || 1);
+
+  const dDelta = Math.round((3 - (specs.dust || 3)) * 2.5 * wDust);
+  const pDelta = Math.round((3 - (specs.deposit || 3)) * 2.5 * wDep);
+  const tDelta = Math.round((3 - (specs.trouble || 3)) * 2.5 * wTrb);
+
+  const fitAlerts = getPersonalFitAlerts(item, savedProfile);
+  let fitPenalty = 0;
+  fitAlerts.slice(0, 2).forEach((al) => {
+    fitPenalty += al.tone === 'danger' ? 10 : (al.tone === 'warn' ? 4 : 0);
+  });
+
+  const evidence = computeItemEvidenceMeta(item);
+  const evidenceBonus = evidence.grade === 'A' ? 4 : (evidence.grade === 'B' ? 2 : 0);
+
+  const raw = baseByVerdict + dDelta + pDelta + tDelta - fitPenalty + evidenceBonus;
+  const score = Math.max(15, Math.min(98, raw));
+  const toneCls = score >= 78 ? 'is-high' : (score >= 58 ? 'is-mid' : 'is-low');
+
+  const breakdown = [
+    { label: `기본 판정 (${verdictMeta(item.verdict).text})`, val: `${baseByVerdict}점` }
+  ];
+  if (dDelta !== 0) breakdown.push({ label: `청소·관리${wDust > 1 ? ` (×${wDust})` : ''}`, val: `${dDelta > 0 ? '+' : ''}${dDelta}` });
+  if (pDelta !== 0) breakdown.push({ label: `보증금·원상복구${wDep > 1 ? ` (×${wDep})` : ''}`, val: `${pDelta > 0 ? '+' : ''}${pDelta}` });
+  if (tDelta !== 0) breakdown.push({ label: `내구성·고장${wTrb > 1 ? ` (×${wTrb})` : ''}`, val: `${tDelta > 0 ? '+' : ''}${tDelta}` });
+  if (fitPenalty > 0) breakdown.push({ label: '내 방 조건 경고', val: `-${fitPenalty}` });
+  if (evidenceBonus > 0) breakdown.push({ label: `${evidence.shortLabel} 검증 보정`, val: `+${evidenceBonus}` });
+
+  return { score, toneCls, breakdown, evidence, fitAlerts };
+}
+
+function buildFitSplitSummary(item, fitAlerts = []) {
+  const specs = item.specs || { dust: 3, deposit: 3, trouble: 3 };
+  const goodReasons = [];
+  if (item.goodLine) goodReasons.push(item.goodLine);
+  if (specs.dust <= 2) goodReasons.push('먼지·청소 관리 부담이 적은 환경');
+  if (specs.deposit <= 2) goodReasons.push('원상복구 감점 걱정 적은 전월세');
+  if (specs.trouble <= 2) goodReasons.push('고장·소모품 스트레스 없이 오래 쓸 분');
+  if (!goodReasons.length) goodReasons.push('제품 특성을 감안해 단기·가성비 위주로 쓰는 분');
+
+  const avoidReasons = [];
+  if (fitAlerts.length) {
+    avoidReasons.push(fitAlerts[0].shortBadge.replace(/^내 방 체크:\s*/, ''));
+  }
+  if (item.checkLine) avoidReasons.push(item.checkLine);
+  if (specs.dust >= 4) avoidReasons.push('반려동물·비염이 있거나 잦은 청소가 번거로운 분');
+  if (specs.deposit >= 4) avoidReasons.push('벽지·바닥 손상에 민감한 월세/전세 입주자');
+  if (!avoidReasons.length) avoidReasons.push('내 방 크기·배치 실측 전에 바로 결제하려는 분');
+
+  return {
+    goodFor: goodReasons[0],
+    avoidFor: avoidReasons[0]
+  };
+}
+
+function renderScannerPersonalizeBar() {
+  const el = document.getElementById('scanner-personalize-bar');
+  if (!el) return;
+  const activePreset = (state.userWeights && state.userWeights.presetId) || 'balanced';
+  const sortOptions = [
+    { id: 'default', label: '기본 추천순' },
+    { id: 'score', label: '내 기준 점수순' },
+    { id: 'easy', label: '관리 쉬운순' }
+  ];
+  el.innerHTML = `
+    <div class="pers-row">
+      <span class="pers-label">내 판정 기준</span>
+      <div class="pers-chips">
+        ${USER_WEIGHT_PRESETS.map((p) => `
+          <button type="button" class="pers-chip ${activePreset === p.id ? 'active' : ''}" data-weight-preset="${escapeHtml(p.id)}">${escapeHtml(p.label)}</button>
+        `).join('')}
+      </div>
+    </div>
+    <div class="pers-row is-sort">
+      <span class="pers-label">정렬</span>
+      <div class="pers-chips">
+        ${sortOptions.map((s) => `
+          <button type="button" class="pers-sort-btn ${state.scannerSort === s.id ? 'active' : ''}" data-scan-sort="${escapeHtml(s.id)}">${escapeHtml(s.label)}</button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  el.querySelectorAll('[data-weight-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = USER_WEIGHT_PRESETS.find((p) => p.id === btn.dataset.weightPreset) || USER_WEIGHT_PRESETS[0];
+      state.userWeights = { presetId: preset.id, dust: preset.dust, deposit: preset.deposit, trouble: preset.trouble };
+      saveUserWeights(state.userWeights);
+      trackEvent('user_weight_preset', { preset: preset.id });
+      showToast(`'${preset.label}' 기준으로 점수를 다시 계산했어요`);
+      renderItems();
+    });
+  });
+
+  el.querySelectorAll('[data-scan-sort]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.scannerSort = btn.dataset.scanSort || 'default';
+      trackEvent('scanner_sort_change', { sort: state.scannerSort });
+      renderItems();
+    });
+  });
+}
+
 function renderYukaCard(item) {
   const v = verdictMeta(item.verdict);
   const cardStateCls = item.verdict === 'NOPE' ? 'v-card-nope' : item.verdict === 'WARN' ? 'v-card-warn' : 'v-card-pass';
   const savedProfile = loadSavedRoomProfile();
-  const fitAlerts = getPersonalFitAlerts(item, savedProfile);
+  const { score, toneCls, evidence, fitAlerts } = calcPersonalizedItemScore(item, savedProfile, state.userWeights);
   const topAlert = fitAlerts[0];
   const proofBadge = item.creatorPick && item.creatorPick.source
     ? `<div class="card-creator-callout"><span>🎙️ ${escapeHtml(item.creatorPick.source)}${item.creatorPick.sponsored === false ? ' · 비협찬 확인' : ''}${item.creatorPick.crossCount > 1 ? ` · ${item.creatorPick.crossCount}곳` : ''}</span></div>`
@@ -2944,7 +3119,11 @@ function renderYukaCard(item) {
     <button class="yuka-card ${cardStateCls}" data-item-id="${escapeHtml(item.id)}">
       <div class="yuka-top">
         <span class="brand-meta">${escapeHtml(item.brand)} · ${escapeHtml(item.category)} · ${escapeHtml(item.priceTier)}</span>
-        <span class="verdict-pill ${v.cls}">${v.text}</span>
+        <div class="yuka-top-pills">
+          <span class="evidence-mini-pill ${evidence.cls}">${evidence.shortLabel}</span>
+          <span class="score-mini-pill ${toneCls}">${score}점</span>
+          <span class="verdict-pill ${v.cls}">${v.text}</span>
+        </div>
       </div>
       <div class="yuka-title">${escapeHtml(item.name)}</div>
       ${proofBadge}
@@ -3183,7 +3362,10 @@ function openDetailSheet(item) {
   const reviewBlock = buildTossReviewBlock(item);
   const wished = isWishlistedItem(item.id);
   const savedProfile = normalizeRoomProfileConstraints(loadSavedRoomProfile());
-  const fitAlerts = getPersonalFitAlerts(item, savedProfile);
+  const scoreMeta = calcPersonalizedItemScore(item, savedProfile, state.userWeights);
+  const fitAlerts = scoreMeta.fitAlerts;
+  const fitSplit = buildFitSplitSummary(item, fitAlerts);
+  const activeWeightObj = USER_WEIGHT_PRESETS.find((p) => p.id === (state.userWeights && state.userWeights.presetId)) || USER_WEIGHT_PRESETS[0];
   const prepInfo = getHiddenPrepInfo(item, savedProfile);
   const gapHint = !isNonFurnitureCategory(item.category) ? getItemGapHint(item) : '';
   const canRescue = !isPass;
@@ -3205,7 +3387,11 @@ function openDetailSheet(item) {
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="sheet-head">
       <div>
-        <span class="verdict-pill ${v.cls} is-hero">${v.text}</span>
+        <div class="sheet-verdict-strip">
+          <span class="verdict-pill ${v.cls} is-hero">${v.text}</span>
+          <span class="sheet-score-pill ${scoreMeta.toneCls}">내 기준 ${scoreMeta.score}점</span>
+          <span class="evidence-mini-pill ${scoreMeta.evidence.cls}">${escapeHtml(scoreMeta.evidence.badgeText)}</span>
+        </div>
         <h2 class="sheet-title">${escapeHtml(item.name)}</h2>
         <span class="sheet-meta">${escapeHtml(item.brand)} · ${escapeHtml(item.category)} · ${escapeHtml(item.priceTier)}${showToneMeta ? ` · ${escapeHtml(primaryTone)} 톤` : ''}</span>
       </div>
@@ -3224,6 +3410,27 @@ function openDetailSheet(item) {
       <div class="sheet-why-box ${whyBoxCls}">
         <span class="sheet-why-kicker">한눈에 보는 결론</span>
         <p class="sheet-why-sentence">${escapeHtml(whySentence)}</p>
+      </div>
+
+      <div class="sheet-trust-box">
+        <div class="sheet-trust-head">
+          <strong>점수 산출 내역 (${escapeHtml(activeWeightObj.label)})</strong>
+          <span>근거 출처: ${escapeHtml(scoreMeta.evidence.sources.join(' · '))}</span>
+        </div>
+        <div class="sheet-trust-chips">
+          ${scoreMeta.breakdown.map((b) => `<span class="trust-delta-chip">${escapeHtml(b.label)} <strong>${escapeHtml(b.val)}</strong></span>`).join('')}
+        </div>
+      </div>
+
+      <div class="sheet-fit-split">
+        <div class="fit-split-col is-good">
+          <span class="fit-split-kicker">이런 분께 맞아요</span>
+          <p>${escapeHtml(fitSplit.goodFor)}</p>
+        </div>
+        <div class="fit-split-col is-avoid">
+          <span class="fit-split-kicker">피해야 할 조건</span>
+          <p>${escapeHtml(fitSplit.avoidFor)}</p>
+        </div>
       </div>
 
       ${item.creatorPick && item.creatorPick.source ? `
@@ -3452,6 +3659,25 @@ function openDetailSheet(item) {
     </div>
 
     <div id="sheet-panel-deep" class="hidden">
+      <div class="deep-block">
+        <strong class="deep-sec-title">4축 스펙 안정성 요약 (높을수록 부담 적음)</strong>
+        <div class="spec-bars-box">
+          ${[
+            { label: '청소·관리 여유', pct: Math.round(((6 - (item.specs?.dust || 3)) / 5) * 100), val: `${6 - (item.specs?.dust || 3)}/5` },
+            { label: '보증금·원상복구 안전', pct: Math.round(((6 - (item.specs?.deposit || 3)) / 5) * 100), val: `${6 - (item.specs?.deposit || 3)}/5` },
+            { label: '고장·소모 안정성', pct: Math.round(((6 - (item.specs?.trouble || 3)) / 5) * 100), val: `${6 - (item.specs?.trouble || 3)}/5` },
+            { label: `내 기준 종합 (${activeWeightObj.label})`, pct: scoreMeta.score, val: `${scoreMeta.score}점` }
+          ].map((bar) => `
+            <div class="spec-bar-row">
+              <div class="spec-bar-top">
+                <span>${escapeHtml(bar.label)}</span>
+                <strong>${escapeHtml(bar.val)}</strong>
+              </div>
+              <div class="spec-bar-track"><div class="spec-bar-fill" style="width:${bar.pct}%;"></div></div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
       <div class="deep-block">
         <strong class="deep-sec-title">상세 스펙 · 소재/성분 확인</strong>
         <div class="deep-spec-table">
@@ -3795,7 +4021,17 @@ function findDirectAndSimilarItems(rawQuery) {
     direct.push({ item, relevance });
   });
 
-  if (q) {
+  const savedProfileForSort = state.scannerSort !== 'default' ? loadSavedRoomProfile() : null;
+  if (state.scannerSort === 'score') {
+    direct.sort((a, b) => calcPersonalizedItemScore(b.item, savedProfileForSort, state.userWeights).score - calcPersonalizedItemScore(a.item, savedProfileForSort, state.userWeights).score);
+  } else if (state.scannerSort === 'easy') {
+    direct.sort((a, b) => {
+      const eA = (a.item.specs?.dust || 3) + (a.item.specs?.trouble || 3);
+      const eB = (b.item.specs?.dust || 3) + (b.item.specs?.trouble || 3);
+      if (eA !== eB) return eA - eB;
+      return calcPersonalizedItemScore(b.item, savedProfileForSort, state.userWeights).score - calcPersonalizedItemScore(a.item, savedProfileForSort, state.userWeights).score;
+    });
+  } else if (q) {
     direct.sort((a, b) => b.relevance - a.relevance);
   } else if (activePassRule) {
     const scoreRank = { PASS: 0, WARN: 1, NOPE: 2 };
@@ -3846,6 +4082,7 @@ function renderItems() {
     activeLabelEl.textContent = `${baseTitle} (${direct.length}건${similar.length ? ` + 유사 ${similar.length}건` : ''}${exNote})`;
   }
   renderExcludeTraitsBars();
+  renderScannerPersonalizeBar();
 
   let html = '';
   const visibleLimit = Math.max(24, state.scannerVisibleCount || 24);
@@ -4462,6 +4699,7 @@ const COMPARE_PRESETS = [
 let activeCompareA = '';
 let activeCompareB = '';
 let comparePickerTarget = null;
+let compareDiffOnly = false;
 let compareSearchQuery = '';
 let compareSearchCat = 'ALL';
 let compareUseExclude = true;
@@ -4659,7 +4897,7 @@ function renderCompareView() {
       </div>
       ${state.excludedTraits.size > 0 ? `
         <div class="compare-picker-tools">
-          <button type="button" id="compare-exclude-toggle" class="compare-filter-pill ${compareUseExclude ? 'is-on' : ''}">${compareUseExclude ? '🚫 내 NOPE 제외 반영 중' : 'NOPE 제외 끄고 전체 보기'}</button>
+          <button type="button" id="compare-exclude-toggle" class="compare-filter-pill ${compareUseExclude ? 'is-on' : ''}">${compareUseExclude ? '내 NOPE 제외 반영 중' : 'NOPE 제외 끄고 전체 보기'}</button>
         </div>
       ` : ''}
       <div class="compare-search-box">
@@ -4678,20 +4916,17 @@ function renderCompareView() {
 
   let bodyHtml = '';
   if (hasBoth) {
-    const alertsA = getPersonalFitAlerts(itemA, savedProfile);
-    const alertsB = getPersonalFitAlerts(itemB, savedProfile);
-    const calcCompareRank = (item, alerts) => {
-      const baseScore = item.verdict === 'PASS' ? 30 : (item.verdict === 'WARN' ? 18 : 4);
-      const specRisk = (item.specs?.dust || 3) + (item.specs?.deposit || 3) + (item.specs?.trouble || 3);
-      const penalty = alerts.filter((a) => a.tone === 'danger').length * 7 + alerts.filter((a) => a.tone === 'warn').length * 3;
-      return baseScore - specRisk - penalty;
-    };
-    const scoreA = calcCompareRank(itemA, alertsA);
-    const scoreB = calcCompareRank(itemB, alertsB);
+    const resA = calcPersonalizedItemScore(itemA, savedProfile, state.userWeights);
+    const resB = calcPersonalizedItemScore(itemB, savedProfile, state.userWeights);
+    const alertsA = resA.fitAlerts;
+    const alertsB = resB.fitAlerts;
+    const scoreA = resA.score;
+    const scoreB = resB.score;
     const winner = scoreA === scoreB ? null : (scoreA > scoreB ? itemA : itemB);
     const loser = winner === itemA ? itemB : itemA;
     const pickItem = winner || itemA;
     const pickWished = isWishlistedItem(pickItem.id);
+    const activeWeightObj = USER_WEIGHT_PRESETS.find((p) => p.id === (state.userWeights && state.userWeights.presetId)) || USER_WEIGHT_PRESETS[0];
 
     const specText = (it) => {
       if (Array.isArray(it.deepSpecs) && it.deepSpecs.length) {
@@ -4699,70 +4934,101 @@ function renderCompareView() {
       }
       return (it.chips || []).slice(0, 2).join(' · ') || '일반 스펙';
     };
+    const specA = specText(itemA);
+    const specB = specText(itemB);
+    const alertTextA = alertsA[0] ? alertsA[0].shortBadge.replace(/^내 방 체크:\s*/, '') : '특이 경고 없음';
+    const alertTextB = alertsB[0] ? alertsB[0].shortBadge.replace(/^내 방 체크:\s*/, '') : '특이 경고 없음';
+    const goodTextA = trimWholeClause(itemA.goodLine || itemA.oneLiner || '', 42);
+    const goodTextB = trimWholeClause(itemB.goodLine || itemB.oneLiner || '', 42);
+    const checkTextA = trimWholeClause(itemA.checkLine || (itemA.checks && itemA.checks[0]) || '특이 주의 없음', 42);
+    const checkTextB = trimWholeClause(itemB.checkLine || (itemB.checks && itemB.checks[0]) || '특이 주의 없음', 42);
+
+    const compareRows = [
+      {
+        label: `내 기준 (${activeWeightObj.label})`,
+        same: scoreA === scoreB,
+        leftHtml: `<strong class="${scoreA >= scoreB ? 'compare-win' : 'compare-lose'}">${scoreA}점</strong>`,
+        rightHtml: `<strong class="${scoreB >= scoreA ? 'compare-win' : 'compare-lose'}">${scoreB}점</strong>`
+      },
+      {
+        label: '검증 근거',
+        same: resA.evidence.grade === resB.evidence.grade,
+        leftHtml: `<span class="evidence-mini-pill ${resA.evidence.cls}">${escapeHtml(resA.evidence.shortLabel)}</span>`,
+        rightHtml: `<span class="evidence-mini-pill ${resB.evidence.cls}">${escapeHtml(resB.evidence.shortLabel)}</span>`
+      },
+      {
+        label: '가격대',
+        same: (itemA.priceTier || '') === (itemB.priceTier || ''),
+        leftHtml: `<strong style="font-size:13px;">${escapeHtml(itemA.priceTier || '가격 미정')}</strong>`,
+        rightHtml: `<strong style="font-size:13px;">${escapeHtml(itemB.priceTier || '가격 미정')}</strong>`
+      },
+      {
+        label: '핵심 사양',
+        same: specA === specB,
+        leftHtml: `<span style="font-size:12.5px;line-height:1.4;color:var(--fg-neutral);">${escapeHtml(specA)}</span>`,
+        rightHtml: `<span style="font-size:12.5px;line-height:1.4;color:var(--fg-neutral);">${escapeHtml(specB)}</span>`
+      },
+      {
+        label: '청소·관리 부담',
+        same: itemA.specs.dust === itemB.specs.dust,
+        leftHtml: `<strong class="${itemA.specs.dust <= itemB.specs.dust ? 'compare-win' : 'compare-lose'}">부담 ${itemA.specs.dust}/5</strong>`,
+        rightHtml: `<strong class="${itemB.specs.dust <= itemA.specs.dust ? 'compare-win' : 'compare-lose'}">부담 ${itemB.specs.dust}/5</strong>`
+      },
+      {
+        label: '보증금·주의',
+        same: itemA.specs.deposit === itemB.specs.deposit,
+        leftHtml: `<strong class="${itemA.specs.deposit <= itemB.specs.deposit ? 'compare-win' : 'compare-lose'}">주의 ${itemA.specs.deposit}/5</strong>`,
+        rightHtml: `<strong class="${itemB.specs.deposit <= itemA.specs.deposit ? 'compare-win' : 'compare-lose'}">주의 ${itemB.specs.deposit}/5</strong>`
+      },
+      {
+        label: '고장·소모 부담',
+        same: itemA.specs.trouble === itemB.specs.trouble,
+        leftHtml: `<strong class="${itemA.specs.trouble <= itemB.specs.trouble ? 'compare-win' : 'compare-lose'}">부담 ${itemA.specs.trouble}/5</strong>`,
+        rightHtml: `<strong class="${itemB.specs.trouble <= itemA.specs.trouble ? 'compare-win' : 'compare-lose'}">부담 ${itemB.specs.trouble}/5</strong>`
+      },
+      {
+        label: '강점',
+        same: goodTextA === goodTextB,
+        leftHtml: `<span style="font-size:12px;line-height:1.4;font-weight:700;color:${itemA.goodLine ? 'var(--safe)' : 'var(--fg-neutral-muted)'};">${escapeHtml(goodTextA)}</span>`,
+        rightHtml: `<span style="font-size:12px;line-height:1.4;font-weight:700;color:${itemB.goodLine ? 'var(--safe)' : 'var(--fg-neutral-muted)'};">${escapeHtml(goodTextB)}</span>`
+      },
+      {
+        label: '아쉬운 점',
+        same: checkTextA === checkTextB,
+        leftHtml: `<span style="font-size:12px;line-height:1.4;font-weight:700;color:var(--accent);">${escapeHtml(checkTextA)}</span>`,
+        rightHtml: `<span style="font-size:12px;line-height:1.4;font-weight:700;color:var(--accent);">${escapeHtml(checkTextB)}</span>`
+      },
+      {
+        label: '내 방 조건',
+        same: alertTextA === alertTextB,
+        leftHtml: `<span style="font-size:12px;font-weight:700;color:${alertsA.some((a) => a.tone === 'danger') ? 'var(--accent)' : 'var(--safe)'};">${escapeHtml(alertTextA)}</span>`,
+        rightHtml: `<span style="font-size:12px;font-weight:700;color:${alertsB.some((a) => a.tone === 'danger') ? 'var(--accent)' : 'var(--safe)'};">${escapeHtml(alertTextB)}</span>`
+      }
+    ];
+    const shownRows = compareDiffOnly ? compareRows.filter((r) => !r.same) : compareRows;
+
     bodyHtml = `
       <div class="compare-reset-row">
-        <span class="text-tertiary" style="font-size:12px;font-weight:700;">1:1 스펙 · 부담 비교 (낮을수록 유리)</span>
-        <button type="button" id="compare-clear-all-btn" class="btn-ghost btn-sm" style="padding:3px 8px;">선택 비우기 ↺</button>
+        <span class="text-tertiary" style="font-size:12px;font-weight:700;">1:1 스펙 비교 (${escapeHtml(activeWeightObj.label)} 기준)</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" id="compare-diff-toggle" class="compare-diff-btn ${compareDiffOnly ? 'is-on' : ''}">${compareDiffOnly ? '전체 항목 보기' : '차이점만 보기'}</button>
+          <button type="button" id="compare-clear-all-btn" class="btn-ghost btn-sm" style="padding:3px 8px;">비우기 ↺</button>
+        </div>
       </div>
       <div class="compare-matrix-card">
-        <div class="compare-row">
-          <strong style="font-size:13px;">${escapeHtml(itemA.priceTier || '가격 미정')}</strong>
-          <span class="compare-row-label">가격대</span>
-          <strong style="font-size:13px;">${escapeHtml(itemB.priceTier || '가격 미정')}</strong>
-        </div>
-        <div class="compare-row">
-          <span style="font-size:12.5px;line-height:1.4;color:var(--fg-neutral);">${escapeHtml(specText(itemA))}</span>
-          <span class="compare-row-label">핵심 사양</span>
-          <span style="font-size:12.5px;line-height:1.4;color:var(--fg-neutral);">${escapeHtml(specText(itemB))}</span>
-        </div>
-        <div class="compare-row">
-          <strong class="${itemA.specs.dust <= itemB.specs.dust ? 'compare-win' : 'compare-lose'}">부담 ${itemA.specs.dust}/5</strong>
-          <span class="compare-row-label">청소·관리 부담</span>
-          <strong class="${itemB.specs.dust <= itemA.specs.dust ? 'compare-win' : 'compare-lose'}">부담 ${itemB.specs.dust}/5</strong>
-        </div>
-        <div class="compare-row">
-          <strong class="${itemA.specs.deposit <= itemB.specs.deposit ? 'compare-win' : 'compare-lose'}">주의 ${itemA.specs.deposit}/5</strong>
-          <span class="compare-row-label">보증금·주의</span>
-          <strong class="${itemB.specs.deposit <= itemA.specs.deposit ? 'compare-win' : 'compare-lose'}">주의 ${itemB.specs.deposit}/5</strong>
-        </div>
-        <div class="compare-row">
-          <strong class="${itemA.specs.trouble <= itemB.specs.trouble ? 'compare-win' : 'compare-lose'}">부담 ${itemA.specs.trouble}/5</strong>
-          <span class="compare-row-label">고장·소모 부담</span>
-          <strong class="${itemB.specs.trouble <= itemA.specs.trouble ? 'compare-win' : 'compare-lose'}">부담 ${itemB.specs.trouble}/5</strong>
-        </div>
-        <div class="compare-row">
-          <span style="font-size:12px;line-height:1.4;font-weight:700;color:${itemA.goodLine ? 'var(--safe)' : 'var(--fg-neutral-muted)'};">
-            ${escapeHtml(trimWholeClause(itemA.goodLine || itemA.oneLiner || '', 42))}
-          </span>
-          <span class="compare-row-label">강점</span>
-          <span style="font-size:12px;line-height:1.4;font-weight:700;color:${itemB.goodLine ? 'var(--safe)' : 'var(--fg-neutral-muted)'};">
-            ${escapeHtml(trimWholeClause(itemB.goodLine || itemB.oneLiner || '', 42))}
-          </span>
-        </div>
-        <div class="compare-row">
-          <span style="font-size:12px;line-height:1.4;font-weight:700;color:var(--accent);">
-            ${escapeHtml(trimWholeClause(itemA.checkLine || (itemA.checks && itemA.checks[0]) || '특이 주의 없음', 42))}
-          </span>
-          <span class="compare-row-label">아쉬운 점</span>
-          <span style="font-size:12px;line-height:1.4;font-weight:700;color:var(--accent);">
-            ${escapeHtml(trimWholeClause(itemB.checkLine || (itemB.checks && itemB.checks[0]) || '특이 주의 없음', 42))}
-          </span>
-        </div>
-        <div class="compare-row">
-          <span style="font-size:12px;font-weight:700;color:${alertsA.some((a) => a.tone === 'danger') ? 'var(--accent)' : 'var(--safe)'};">
-            ${escapeHtml(alertsA[0] ? alertsA[0].shortBadge.replace(/^내 방 체크:\s*/, '') : '특이 경고 없음')}
-          </span>
-          <span class="compare-row-label">내 방 조건</span>
-          <span style="font-size:12px;font-weight:700;color:${alertsB.some((a) => a.tone === 'danger') ? 'var(--accent)' : 'var(--safe)'};">
-            ${escapeHtml(alertsB[0] ? alertsB[0].shortBadge.replace(/^내 방 체크:\s*/, '') : '특이 경고 없음')}
-          </span>
-        </div>
+        ${shownRows.length ? shownRows.map((row) => `
+          <div class="compare-row ${!row.same && !compareDiffOnly ? 'is-diff-row' : ''}">
+            ${row.leftHtml}
+            <span class="compare-row-label">${escapeHtml(row.label)}</span>
+            ${row.rightHtml}
+          </div>
+        `).join('') : `<div class="compare-row" style="grid-template-columns:1fr;text-align:center;"><span class="text-secondary" style="font-size:13px;">두 제품의 주요 지표가 모두 동일합니다.</span></div>`}
       </div>
 
       <div class="compare-winner-banner">
         ${winner
-          ? `<strong class="compare-reco-title">✓ 추천 제품: ${escapeHtml(winner.name)}</strong><p class="compare-reco-desc">${escapeHtml(loser.name)} 대비 내 방 조건과 유지관리·내구성 부담이 더 낮습니다.</p>`
-          : `<strong class="compare-reco-title">두 제품 스펙이 비슷해요</strong><p class="compare-reco-desc">위 가격대와 핵심 사양·아쉬운 점을 보고 용도에 맞게 골라보세요.</p>`}
+          ? `<strong class="compare-reco-title">✓ 내 기준 추천 (${scoreA}점 vs ${scoreB}점): ${escapeHtml(winner.name)}</strong><p class="compare-reco-desc">${escapeHtml(loser.name)} 대비 '${escapeHtml(activeWeightObj.label)}' 조건과 유지관리 부담이 더 유리합니다.</p>`
+          : `<strong class="compare-reco-title">두 제품 점수가 같아요 (${scoreA}점)</strong><p class="compare-reco-desc">위 가격대와 핵심 사양·아쉬운 점을 보고 용도에 맞게 골라보세요.</p>`}
         <div class="compare-winner-actions">
           ${(() => {
             const shortName = (n) => {
@@ -4913,6 +5179,14 @@ function renderCompareView() {
   }
 
   if (hasBoth) {
+    const diffBtn = document.getElementById('compare-diff-toggle');
+    if (diffBtn) {
+      diffBtn.addEventListener('click', () => {
+        compareDiffOnly = !compareDiffOnly;
+        trackEvent('compare_diff_toggle', { diff_only: compareDiffOnly });
+        renderCompareView();
+      });
+    }
     const clearAllBtn = document.getElementById('compare-clear-all-btn');
     if (clearAllBtn) {
       clearAllBtn.addEventListener('click', () => {
@@ -4923,13 +5197,8 @@ function renderCompareView() {
         renderCompareView();
       });
     }
-    const alertsA = getPersonalFitAlerts(itemA, savedProfile);
-    const alertsB = getPersonalFitAlerts(itemB, savedProfile);
-    const calcRank = (item, alerts) => (item.verdict === 'PASS' ? 30 : (item.verdict === 'WARN' ? 18 : 4))
-      - ((item.specs?.dust || 3) + (item.specs?.deposit || 3) + (item.specs?.trouble || 3))
-      - (alerts.filter((a) => a.tone === 'danger').length * 7 + alerts.filter((a) => a.tone === 'warn').length * 3);
-    const sA = calcRank(itemA, alertsA);
-    const sB = calcRank(itemB, alertsB);
+    const sA = calcPersonalizedItemScore(itemA, savedProfile, state.userWeights).score;
+    const sB = calcPersonalizedItemScore(itemB, savedProfile, state.userWeights).score;
     const winner = sA === sB ? null : (sA > sB ? itemA : itemB);
     trackEvent('compare_complete', {
       a_id: itemA.id,
@@ -7934,6 +8203,6 @@ if ('serviceWorker' in navigator) {
       caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
     }
   } else {
-    navigator.serviceWorker.register('./sw.js?v=nope104').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=nope105').catch(() => {});
   }
 }
