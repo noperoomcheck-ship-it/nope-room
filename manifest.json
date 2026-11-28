@@ -1,21 +1,43 @@
 {
-  "name": "NOPE! 사기전에 — 자취 스펙 판독",
+  "name": "NOPE! 사기전에 — 스펙 · 실후기 판독",
   "short_name": "NOPE!",
-  "description": "예쁜 사진 빼고 단점·원상복구·휴먼스케일 치수부터 까발리는 자취 스펙 판독 앱",
+  "description": "예쁜 사진 빼고 실사용 단점·소재·치수·내 기준 점수를 정리하는 제품 판독 워크스페이스",
   "start_url": "./index.html",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "categories": ["shopping", "utilities", "lifestyle"],
   "background_color": "#F4F6F9",
   "theme_color": "#F4F6F9",
   "lang": "ko",
+  "shortcuts": [
+    {
+      "name": "제품 링크 · 이름 판독",
+      "short_name": "판독",
+      "url": "./index.html?tab=scanner",
+      "icons": [{ "src": "./icons/icon-192.png?v=nope104", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "두 제품 A vs B 비교",
+      "short_name": "비교",
+      "url": "./index.html?tab=scanner&mode=compare",
+      "icons": [{ "src": "./icons/icon-192.png?v=nope104", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "내 키 · 치수 확인",
+      "short_name": "치수",
+      "url": "./index.html?tab=scale",
+      "icons": [{ "src": "./icons/icon-192.png?v=nope104", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
   "icons": [
     {
-      "src": "./icons/icon-192.png?v=nope103",
+      "src": "./icons/icon-192.png?v=nope104",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icons/icon-512.png?v=nope103",
+      "src": "./icons/icon-512.png?v=nope104",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

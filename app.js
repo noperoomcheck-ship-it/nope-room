@@ -22,12 +22,12 @@ import {
   getRoomBaseRescue,
   ALT_ITEM_MAP,
   RESCUE_PATCH_RULES
-} from './data/app-data.js?v=nope103';
-import { QUIZ_VISUAL_PHOTOS } from './data/quiz-visuals.js?v=nope103';
-import { AFFILIATE_CONFIG } from './data/affiliate-links.js?v=nope103';
-import { SUPABASE_CONFIG } from './data/supabase-config.js?v=nope103';
-import { ANALYTICS_CONFIG } from './data/analytics-config.js?v=nope103';
-import { BRAND_TRENDS } from './data/brand-trends.js?v=nope103';
+} from './data/app-data.js?v=nope104';
+import { QUIZ_VISUAL_PHOTOS } from './data/quiz-visuals.js?v=nope104';
+import { AFFILIATE_CONFIG } from './data/affiliate-links.js?v=nope104';
+import { SUPABASE_CONFIG } from './data/supabase-config.js?v=nope104';
+import { ANALYTICS_CONFIG } from './data/analytics-config.js?v=nope104';
+import { BRAND_TRENDS } from './data/brand-trends.js?v=nope104';
 
 const KAKAO_LOGO_SVG = `<svg class="share-brand-ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.85 5.31 4.63 6.72l-1.08 3.96a.45.45 0 0 0 .67.5l4.6-3.04c.38.04.78.06 1.18.06 5.52 0 10-3.58 10-8s-4.48-8-10-8Z"/></svg>`;
 const INSTA_LOGO_SVG = `<svg class="share-brand-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>`;
@@ -611,15 +611,16 @@ function hasSavedRoomProfile() {
 
 function switchTab(tabName) {
   runViewTransition(() => {
+    const navKey = tabName === 'routine' ? 'my' : tabName;
     document.querySelectorAll('.nav-tab').forEach((b) => {
-      b.classList.toggle('active', b.dataset.tab === tabName);
+      b.classList.toggle('active', b.dataset.tab === navKey);
     });
     document.querySelectorAll('.tab-panel').forEach((p) => {
       p.classList.toggle('active', p.id === `tab-${tabName}`);
     });
     const topbarActions = document.getElementById('topbar-actions');
     if (topbarActions) {
-      topbarActions.classList.toggle('hidden', tabName !== 'scanner');
+      topbarActions.classList.toggle('hidden', tabName === 'my' || tabName === 'routine');
     }
     if (tabName === 'scanner') {
       renderScannerProfileNudge();
@@ -7431,6 +7432,13 @@ function renderMyPage(subView = 'main') {
           <span class="my-row-chevron">›</span>
         </button>
       ` : ''}
+      <button type="button" class="seed-list-item" id="my-nav-routine-tools">
+        <div class="seed-list-main">
+          <span class="seed-list-title">생활 · 입주 도구 (점검표 · 타이머)</span>
+          <span class="seed-list-sub">입주 하자 기록장 · 환기/세탁 타이머 · 필터 주기</span>
+        </div>
+        <span class="my-row-chevron">›</span>
+      </button>
       <button type="button" class="seed-list-item" id="my-export-backup">
         <div class="seed-list-main">
           <span class="seed-list-title">내 데이터 백업 (.json)</span>
@@ -7525,6 +7533,10 @@ function renderMyPage(subView = 'main') {
     myOnboardBtn.addEventListener('click', () => openAccountSheet('wishlist'));
   }
   document.getElementById('my-nav-report').addEventListener('click', openSavedProfileReportFromMy);
+  const myRoutineBtn = document.getElementById('my-nav-routine-tools');
+  if (myRoutineBtn) {
+    myRoutineBtn.addEventListener('click', () => switchTab('routine'));
+  }
 
   const toggleNickBtn = document.getElementById('my-toggle-nick-edit');
   if (toggleNickBtn) {
@@ -7887,6 +7899,10 @@ renderCycleAlarms();
 renderChecklist();
 refreshAutoCollectedItems();
 handleDeepLinks();
+const routineExitBtn = document.getElementById('routine-exit-to-my-btn');
+if (routineExitBtn) {
+  routineExitBtn.addEventListener('click', () => switchTab('my'));
+}
 initPwaInstallPrompt();
 initAnalytics();
 trackEvent('app_open', { path: location.pathname, has_profile: Boolean(savedInitProfile) });
@@ -7918,6 +7934,6 @@ if ('serviceWorker' in navigator) {
       caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
     }
   } else {
-    navigator.serviceWorker.register('./sw.js?v=nope103').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=nope104').catch(() => {});
   }
 }
