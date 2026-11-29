@@ -2089,6 +2089,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); cursor: pointer; }
   color: var(--ink);
   font-size: 12px;
   font-weight: 800;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
@@ -5606,8 +5607,8 @@ input[type="range"] { width: 100%; accent-color: var(--ink); cursor: pointer; }
     overflow: hidden;
   }
   body.is-mobile-frame .app-shell {
-    max-width: 390px;
-    width: 390px;
+    max-width: 406px;
+    width: 406px;
     margin: 18px auto;
     height: min(844px, calc(100vh - 36px));
     min-height: 0;
@@ -5617,6 +5618,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); cursor: pointer; }
     padding-bottom: 0;
     overflow-y: auto;
     overflow-x: hidden;
+    scrollbar-width: thin;
     display: flex;
     flex-direction: column;
   }
@@ -5624,6 +5626,13 @@ input[type="range"] { width: 100%; accent-color: var(--ink); cursor: pointer; }
     border-radius: 22px 22px 0 0;
     padding: 12px 14px;
     flex-shrink: 0;
+  }
+  body.is-mobile-frame .brand-sub {
+    white-space: nowrap;
+  }
+  body.is-mobile-frame .topbar-chip-btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
   }
   body.is-mobile-frame .content {
     order: 1;
