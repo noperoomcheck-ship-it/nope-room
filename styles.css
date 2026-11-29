@@ -5702,3 +5702,223 @@ input[type="range"] { width: 100%; accent-color: var(--ink); cursor: pointer; }
     max-width: 380px;
   }
 }
+
+/* ==================== 2026-11-29: Live Compare, Brand Radar & Desk Clearance ==================== */
+.live-compare-cta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+
+.compare-picker-subhead {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-tertiary);
+  padding: 6px 4px 4px;
+  letter-spacing: -0.01em;
+}
+.compare-picker-item.is-auto-pick {
+  border-color: rgba(37, 99, 235, 0.25);
+  background: rgba(37, 99, 235, 0.03);
+}
+
+.sheet-brand-radar {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 1px solid var(--stroke-neutral-weak);
+  background: var(--surface);
+}
+.sheet-brand-radar.is-issue {
+  background: rgba(225, 29, 72, 0.045);
+  border-color: rgba(225, 29, 72, 0.24);
+}
+.sheet-brand-radar.is-new {
+  background: rgba(37, 99, 235, 0.045);
+  border-color: rgba(37, 99, 235, 0.22);
+}
+.sheet-brand-radar-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.sheet-brand-radar-top strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-tertiary);
+}
+.sheet-brand-radar-title {
+  margin: 0 0 9px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.42;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.sheet-brand-radar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.home-headline-item.is-my-watch {
+  border-color: rgba(225, 29, 72, 0.28);
+  background: rgba(225, 29, 72, 0.03);
+}
+.trend-watch-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(225, 29, 72, 0.12);
+  color: var(--accent);
+}
+
+.desk-clearance-card {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--stroke-neutral-weak);
+  background: var(--surface);
+}
+.desk-clearance-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.desk-clearance-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--safe);
+}
+.desk-clearance-head strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.desk-clearance-sub {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--ink-tertiary);
+  line-height: 1.4;
+}
+.desk-clearance-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.desk-clearance-group > span {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-secondary);
+  margin-bottom: 5px;
+}
+.desk-clearance-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.desk-clearance-btns .chip.active {
+  background: var(--ink);
+  color: #FFFFFF;
+  border-color: var(--ink);
+}
+.desk-clearance-verdict {
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--stroke-neutral-weak);
+}
+.desk-clearance-verdict.is-safe {
+  background: rgba(37, 99, 235, 0.05);
+  border-color: rgba(37, 99, 235, 0.22);
+}
+.desk-clearance-verdict.is-warn {
+  background: rgba(20, 27, 41, 0.04);
+  border-color: rgba(20, 27, 41, 0.18);
+}
+.desk-clearance-verdict.is-danger {
+  background: rgba(225, 29, 72, 0.05);
+  border-color: rgba(225, 29, 72, 0.24);
+}
+.desk-clearance-verdict strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 3px;
+  color: var(--ink);
+}
+.desk-clearance-verdict.is-safe strong { color: var(--safe); }
+.desk-clearance-verdict.is-danger strong { color: var(--accent); }
+.desk-clearance-verdict p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+  word-break: keep-all;
+}
+
+.routine-safety-box {
+  margin-top: 14px;
+  padding: 12px 13px;
+  border-radius: 13px;
+  border: 1px solid rgba(225, 29, 72, 0.22);
+  background: rgba(225, 29, 72, 0.035);
+}
+.routine-safety-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.routine-safety-head strong {
+  font-size: 11.5px;
+  color: var(--ink-tertiary);
+}
+.routine-safety-title {
+  margin: 0 0 9px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.42;
+  color: var(--ink);
+}
+.routine-safety-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.my-notice-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.shared-trend-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shared-trend-brand {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-tertiary);
+}
+.shared-trend-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}

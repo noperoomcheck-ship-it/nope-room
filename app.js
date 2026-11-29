@@ -22,12 +22,12 @@ import {
   getRoomBaseRescue,
   ALT_ITEM_MAP,
   RESCUE_PATCH_RULES
-} from './data/app-data.js?v=nope110';
-import { QUIZ_VISUAL_PHOTOS } from './data/quiz-visuals.js?v=nope110';
-import { AFFILIATE_CONFIG } from './data/affiliate-links.js?v=nope110';
-import { SUPABASE_CONFIG } from './data/supabase-config.js?v=nope110';
-import { ANALYTICS_CONFIG } from './data/analytics-config.js?v=nope110';
-import { BRAND_TRENDS } from './data/brand-trends.js?v=nope110';
+} from './data/app-data.js?v=nope111';
+import { QUIZ_VISUAL_PHOTOS } from './data/quiz-visuals.js?v=nope111';
+import { AFFILIATE_CONFIG } from './data/affiliate-links.js?v=nope111';
+import { SUPABASE_CONFIG } from './data/supabase-config.js?v=nope111';
+import { ANALYTICS_CONFIG } from './data/analytics-config.js?v=nope111';
+import { BRAND_TRENDS } from './data/brand-trends.js?v=nope111';
 
 const KAKAO_LOGO_SVG = `<svg class="share-brand-ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.85 5.31 4.63 6.72l-1.08 3.96a.45.45 0 0 0 .67.5l4.6-3.04c.38.04.78.06 1.18.06 5.52 0 10-3.58 10-8s-4.48-8-10-8Z"/></svg>`;
 const INSTA_LOGO_SVG = `<svg class="share-brand-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>`;
@@ -84,12 +84,28 @@ function saveUserWeights(weights) {
   }
 }
 
-function loadHomeInterestDomain() {
+function loadHomeInterestDomains() {
   try {
-    return localStorage.getItem(STORAGE_KEYS.interestDomain) || 'ALL';
+    const raw = localStorage.getItem(STORAGE_KEYS.interestDomain) || '';
+    if (!raw || raw === 'ALL') return [];
+    if (raw.startsWith('[')) {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((x) => x && x !== 'ALL').slice(0, 3) : [];
+    }
+    return [raw];
   } catch {
-    return 'ALL';
+    return [];
   }
+}
+
+function saveHomeInterestDomains(domains) {
+  const clean = Array.isArray(domains) ? domains.filter((x) => x && x !== 'ALL').slice(0, 3) : [];
+  try {
+    localStorage.setItem(STORAGE_KEYS.interestDomain, clean.length ? JSON.stringify(clean) : 'ALL');
+  } catch {
+    // ignore storage errors
+  }
+  return clean;
 }
 
 const state = {
@@ -101,7 +117,7 @@ const state = {
   homeTenure: 'monthly',
   homePreAnswers: [],
   homeRotationOffset: 0,
-  homeInterestDomain: loadHomeInterestDomain(),
+  homeInterestDomains: loadHomeInterestDomains(),
   userWeights: loadUserWeights(),
   scannerMode: 'search',
   scannerSort: 'default',
@@ -125,6 +141,8 @@ const state = {
   scaleHeight: 168,
   scaleMode: 'desk',
   scaleView: 'height',
+  deskDepth: 'deep',
+  deskEdge: 'flat',
   gapZone: 'under-bed',
   gapSizeId: 'under-12',
   timerInterval: null,
@@ -608,6 +626,9 @@ function clearAllUserDataAndReset() {
   state.homePreAnswers = [];
   state.excludedTraits = new Set();
   state.homeRotationOffset = 0;
+  state.homeInterestDomains = [];
+  state.deskDepth = 'deep';
+  state.deskEdge = 'flat';
   if (nicknameInputEl) nicknameInputEl.value = '';
   updateSavedProfileBadge();
   updateWishlistBadge();
@@ -617,6 +638,8 @@ function clearAllUserDataAndReset() {
   renderScannerProfileNudge();
   renderToneMatcher();
   renderCompareView();
+  renderDeskClearanceCheck();
+  refreshAutoCollectedItems();
   renderChecklist();
   renderCycleAlarms();
   closeAccountSheet();
@@ -787,36 +810,53 @@ function getHomeRotationItems(savedProfile, rotIdx = 0) {
 
 const HOME_INTEREST_DOMAINS = [
   { id: 'ALL', label: '전체', scanCat: null },
+  { id: '가구·공간', label: '공간·가구', scanCat: '책상·의자' },
   { id: '데스크테리어', label: '데스크테리어', scanCat: '데스크테리어' },
   { id: '집청소·세탁', label: '집청소·세탁', scanCat: '집청소·세탁' },
   { id: '구강·욕실케어', label: '구강·욕실케어', scanCat: '구강·욕실케어' },
   { id: '소형가전·주방', label: '소형가전·주방', scanCat: '소형가전·주방' },
-  { id: '가구·공간', label: '가구·공간', scanCat: '책상·의자' }
+  { id: '조명·무타공', label: '조명·무타공', scanCat: '조명·거울' }
 ];
 
-function matchHomeInterestTrend(trend, domainId) {
-  if (domainId === 'ALL') return true;
+function matchHomeInterestTrend(trend, domainSelection) {
+  const list = Array.isArray(domainSelection)
+    ? domainSelection
+    : (domainSelection && domainSelection !== 'ALL' ? [domainSelection] : []);
+  if (!list.length) return true;
   const dom = trend && trend.domain ? trend.domain : '';
-  if (domainId === '데스크테리어') return /데스크/.test(dom);
-  if (domainId === '집청소·세탁') return /청소|세탁|생활/.test(dom);
-  if (domainId === '구강·욕실케어') return /구강|욕실/.test(dom);
-  if (domainId === '소형가전·주방') return /가전|주방/.test(dom);
-  if (domainId === '가구·공간') return /공간|가구|수납/.test(dom);
-  return true;
+  const safeDom = trend && trend.safeDomain ? trend.safeDomain : '';
+  return list.some((domainId) => {
+    if (domainId === 'ALL') return true;
+    if (safeDom && safeDom === domainId) return true;
+    if (domainId === '데스크테리어') return /데스크/.test(dom);
+    if (domainId === '집청소·세탁') return /청소|세탁|생활/.test(dom);
+    if (domainId === '구강·욕실케어') return /구강|욕실/.test(dom);
+    if (domainId === '소형가전·주방') return /가전|주방/.test(dom);
+    if (domainId === '가구·공간') return /공간|가구|수납/.test(dom);
+    if (domainId === '조명·무타공') return /조명|무타공|거울/.test(dom);
+    return true;
+  });
 }
 
-function matchHomeInterestItem(item, domainId) {
-  if (domainId === 'ALL') return true;
-  if (domainId === '데스크테리어') return item.category === '데스크테리어';
-  if (domainId === '집청소·세탁') return item.category === '집청소·세탁';
-  if (domainId === '구강·욕실케어') return item.category === '구강·욕실케어' || item.category === '무타공·욕실';
-  if (domainId === '소형가전·주방') return item.category === '소형가전·주방' || item.category === '식탁·주방·생활';
-  if (domainId === '가구·공간') return ['책상·의자', '수납·행거', '소파·침대·매트', '조명·거울'].includes(item.category);
-  return true;
+function matchHomeInterestItem(item, domainSelection) {
+  const list = Array.isArray(domainSelection)
+    ? domainSelection
+    : (domainSelection && domainSelection !== 'ALL' ? [domainSelection] : []);
+  if (!list.length) return true;
+  return list.some((domainId) => {
+    if (domainId === 'ALL') return true;
+    if (domainId === '데스크테리어') return item.category === '데스크테리어';
+    if (domainId === '집청소·세탁') return item.category === '집청소·세탁';
+    if (domainId === '구강·욕실케어') return item.category === '구강·욕실케어' || item.category === '무타공·욕실';
+    if (domainId === '소형가전·주방') return item.category === '소형가전·주방' || item.category === '식탁·주방·생활';
+    if (domainId === '가구·공간') return ['책상·의자', '수납·행거', '소파·침대·매트'].includes(item.category);
+    if (domainId === '조명·무타공') return item.category === '조명·거울' || item.category === '무타공·욕실';
+    return true;
+  });
 }
 
-function pickHomeInterestItems(domainId) {
-  const pool = ITEMS_DB.filter((it) => matchHomeInterestItem(it, domainId));
+function pickHomeInterestItems(domainSelection) {
+  const pool = ITEMS_DB.filter((it) => matchHomeInterestItem(it, domainSelection));
   const richFirst = [...pool].sort((a, b) => {
     const scoreA = (a.creatorPick ? 2 : 0) + (a.reviewPulse ? 1 : 0);
     const scoreB = (b.creatorPick ? 2 : 0) + (b.reviewPulse ? 1 : 0);
@@ -829,26 +869,32 @@ function pickHomeInterestItems(domainId) {
 }
 
 function hasExplicitInterestDomain() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEYS.interestDomain);
-    return Boolean(saved && saved !== 'ALL');
-  } catch {
-    return false;
-  }
+  return Array.isArray(state.homeInterestDomains) && state.homeInterestDomains.length > 0;
 }
 
-function buildHomeInterestCtaHtml(activeDomainObj, wishlistCount) {
-  const hasDomain = hasExplicitInterestDomain();
+function getUserTouchedBrandAlertIds() {
+  const touched = [...loadWishlist(), ...loadLocalAutoItems()];
+  const alertTrendIds = new Set();
+  touched.forEach((it) => {
+    findMatchingBrandTrends(it).forEach((t) => {
+      if (t.type === '이슈·주의') alertTrendIds.add(t.id);
+    });
+  });
+  return alertTrendIds;
+}
+
+function buildHomeInterestCtaHtml(selectedLabels, wishlistCount) {
+  const hasDomain = selectedLabels.length > 0;
   if (!hasDomain && wishlistCount === 0) {
     return `
       <button type="button" class="home-interest-cta-btn is-nudge" data-open-wish-picker="1">
-        <span>관심 분야 · 품목 등록하고 내 소식만 모아보기</span>
+        <span>관심 분야(최대 3개) · 품목 등록하고 내 소식만 모아보기</span>
         <strong>등록하기 ›</strong>
       </button>
     `;
   }
   const parts = [];
-  if (hasDomain) parts.push(activeDomainObj.label);
+  if (hasDomain) parts.push(selectedLabels.join(', '));
   if (wishlistCount > 0) parts.push(`품목 ${wishlistCount}개`);
   return `
     <button type="button" class="home-interest-cta-btn" data-open-wish-picker="1">
@@ -862,29 +908,36 @@ function renderHomeInterestSection(feedId) {
   const feedEl = document.getElementById(feedId);
   if (!feedEl) return;
 
-  const activeId = HOME_INTEREST_DOMAINS.some((d) => d.id === state.homeInterestDomain)
-    ? state.homeInterestDomain
-    : 'ALL';
-  const activeDomainObj = HOME_INTEREST_DOMAINS.find((d) => d.id === activeId) || HOME_INTEREST_DOMAINS[0];
+  const activeIds = (state.homeInterestDomains || []).filter((id) => HOME_INTEREST_DOMAINS.some((d) => d.id === id && d.id !== 'ALL'));
+  const selectedLabels = activeIds
+    .map((id) => HOME_INTEREST_DOMAINS.find((d) => d.id === id)?.label)
+    .filter(Boolean);
   const wishlist = loadWishlist();
-  const matchingTrends = BRAND_TRENDS.filter((t) => matchHomeInterestTrend(t, activeId)).slice(0, 2);
-  const headlines = matchingTrends.length ? matchingTrends : BRAND_TRENDS.slice(0, 2);
-  const ctaHtml = buildHomeInterestCtaHtml(activeDomainObj, wishlist.length);
+  const touchedAlertIds = getUserTouchedBrandAlertIds();
+  const basePool = BRAND_TRENDS.filter((t) => matchHomeInterestTrend(t, activeIds));
+  const pool = basePool.length ? basePool : BRAND_TRENDS;
+  const prioritized = [...pool].sort((a, b) => Number(touchedAlertIds.has(b.id)) - Number(touchedAlertIds.has(a.id)));
+  const headlines = prioritized.slice(0, 2);
+  const ctaHtml = buildHomeInterestCtaHtml(selectedLabels, wishlist.length);
 
   feedEl.innerHTML = `
     <div class="home-headline-list">
-      ${headlines.map((t) => `
-        <button type="button" class="home-headline-item" data-open-trends="${escapeHtml(t.id)}">
-          <div class="home-headline-main">
-            <div class="trend-meta-row">
-              <span class="trend-pill ${t.type === '이슈·주의' ? 'is-issue' : 'is-new'}">${escapeHtml(t.type)}</span>
-              <span class="home-trend-brand">${escapeHtml(t.brand)} · ${escapeHtml(t.date)}</span>
+      ${headlines.map((t) => {
+        const isMyWatch = touchedAlertIds.has(t.id);
+        return `
+          <button type="button" class="home-headline-item ${isMyWatch ? 'is-my-watch' : ''}" data-open-trends="${escapeHtml(t.id)}">
+            <div class="home-headline-main">
+              <div class="trend-meta-row">
+                <span class="trend-pill ${t.type === '이슈·주의' ? 'is-issue' : 'is-new'}">${escapeHtml(t.type)}</span>
+                ${isMyWatch ? '<span class="trend-watch-pill">내 찜·본 브랜드 확인 필요</span>' : ''}
+                <span class="home-trend-brand">${escapeHtml(t.brand)} · ${escapeHtml(t.date)}</span>
+              </div>
+              <strong class="home-headline-title">${escapeHtml(t.title)}</strong>
             </div>
-            <strong class="home-headline-title">${escapeHtml(t.title)}</strong>
-          </div>
-          <span class="my-row-chevron" aria-hidden="true">›</span>
-        </button>
-      `).join('')}
+            <span class="my-row-chevron" aria-hidden="true">›</span>
+          </button>
+        `;
+      }).join('')}
     </div>
     ${ctaHtml}
   `;
@@ -3116,6 +3169,10 @@ function renderYukaCard(item) {
   const proofBadge = item.creatorPick && item.creatorPick.source
     ? `<div class="card-creator-callout"><span>🎙️ ${escapeHtml(item.creatorPick.source)}${item.creatorPick.sponsored === false ? ' · 비협찬 확인' : ''}${item.creatorPick.crossCount > 1 ? ` · ${item.creatorPick.crossCount}곳` : ''}</span></div>`
     : '';
+  const brandIssue = findMatchingBrandTrends(item).find((t) => t.type === '이슈·주의');
+  const issueBadge = brandIssue
+    ? `<div class="yuka-fit-pill is-warn">브랜드 주의 확인 · ${escapeHtml(brandIssue.brand)}</div>`
+    : '';
   return `
     <button class="yuka-card ${cardStateCls}" data-item-id="${escapeHtml(item.id)}">
       <div class="yuka-top">
@@ -3129,7 +3186,7 @@ function renderYukaCard(item) {
       <div class="yuka-title">${escapeHtml(item.name)}</div>
       ${proofBadge}
       <p class="yuka-oneliner">${escapeHtml(item.oneLiner)}</p>
-      ${topAlert ? `<div class="yuka-fit-pill is-${topAlert.tone}">${escapeHtml(topAlert.shortBadge)}</div>` : ''}
+      ${topAlert ? `<div class="yuka-fit-pill is-${topAlert.tone}">${escapeHtml(topAlert.shortBadge)}</div>` : issueBadge}
     </button>
   `;
 }
@@ -3193,6 +3250,28 @@ function buildItemRescuePatch(item) {
   };
 }
 
+function findItemById(id) {
+  if (!id) return null;
+  return ITEMS_DB.find((x) => x.id === id) || loadLocalAutoItems().find((x) => x.id === id) || null;
+}
+
+function normalizeDedupLine(text) {
+  return String(text || '')
+    .replace(/[.。·,!\s]+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function findMatchingBrandTrends(item) {
+  if (!item) return [];
+  const hay = `${item.brand || ''} ${item.name || ''}`.toUpperCase();
+  return BRAND_TRENDS.filter((t) => {
+    const pattern = t.matchBrand || t.brand || '';
+    if (!pattern) return false;
+    return pattern.split('|').some((tok) => tok && hay.includes(tok.trim().toUpperCase()));
+  });
+}
+
 function resolveAltCompareItem(item) {
   if (!item || !item.id) return null;
   const mappedId = ALT_ITEM_MAP[item.id];
@@ -3200,19 +3279,36 @@ function resolveAltCompareItem(item) {
     const found = ITEMS_DB.find((x) => x.id === mappedId);
     if (found && found.id !== item.id) return found;
   }
+  const isNonFurn = isNonFurnitureCategory(item.category);
   const sameCatPairs = (item.pairIds || [])
     .map((pid) => ITEMS_DB.find((x) => x.id === pid))
     .filter((x) => x && x.id !== item.id && x.category === item.category && x.verdict !== 'NOPE');
   if (sameCatPairs.length) return sameCatPairs[0];
 
+  const nameTokens = String(item.name || '')
+    .toLowerCase()
+    .split(/[^a-z0-9가-힣]+/)
+    .filter((t) => t.length >= 2);
+  const tokenHits = (x) => {
+    if (!nameTokens.length) return 0;
+    const hay = `${x.name} ${x.brand} ${(x.chips || []).join(' ')}`.toLowerCase();
+    return nameTokens.filter((t) => hay.includes(t)).length;
+  };
   const rankRisk = (x) => (x.specs?.dust || 3) + (x.specs?.deposit || 3) + (x.specs?.trouble || 3);
-  const candidates = ITEMS_DB
+  const sameCatCandidates = ITEMS_DB
     .filter((x) => x.id !== item.id && x.category === item.category && x.verdict !== 'NOPE')
     .sort((a, b) => {
+      const hitDiff = tokenHits(b) - tokenHits(a);
+      if (hitDiff !== 0) return hitDiff;
       if (a.verdict !== b.verdict) return a.verdict === 'PASS' ? -1 : 1;
       return rankRisk(a) - rankRisk(b);
     });
-  return candidates[0] || null;
+  if (sameCatCandidates.length) return sameCatCandidates[0];
+
+  const sameGroupCandidates = ITEMS_DB
+    .filter((x) => x.id !== item.id && isNonFurnitureCategory(x.category) === isNonFurn && x.verdict === 'PASS')
+    .sort((a, b) => rankRisk(a) - rankRisk(b));
+  return sameGroupCandidates[0] || null;
 }
 
 function buildPairingReason(item, pairedItems, primaryTone) {
@@ -3370,18 +3466,37 @@ function openDetailSheet(item) {
   const prepInfo = getHiddenPrepInfo(item, savedProfile);
   const gapHint = !isNonFurnitureCategory(item.category) ? getItemGapHint(item) : '';
   const canRescue = !isPass;
+  const isLiveAutoItem = String(item.id || '').startsWith('auto-') || Boolean(item.sourceUrl);
   const rescuePatch = canRescue ? buildItemRescuePatch(item) : null;
-  const altCompareItem = canRescue ? resolveAltCompareItem(item) : null;
+  const altCompareItem = (canRescue || isLiveAutoItem) ? resolveAltCompareItem(item) : null;
+  const brandTrends = findMatchingBrandTrends(item);
+  const issueTrend = brandTrends.find((t) => t.type === '이슈·주의') || null;
+  const newTrend = brandTrends.find((t) => t.type === '신제품') || null;
   const deepRows = Array.isArray(item.deepSpecs) && item.deepSpecs.length
     ? item.deepSpecs
     : [
         { k: '분류 · 가격대', v: `${item.category} · ${item.priceTier}` },
         { k: '핵심 특성', v: (item.chips || []).join(' · ') || '일반 스펙' }
       ];
+  const shownLinesNorm = [
+    whySentence,
+    fitSplit.goodFor,
+    fitSplit.avoidFor,
+    reviewBlock.praised,
+    reviewBlock.complaint
+  ].map(normalizeDedupLine).filter(Boolean);
+  const isDupShown = (line) => {
+    const norm = normalizeDedupLine(line);
+    if (!norm) return true;
+    return shownLinesNorm.some((s) => s === norm || (s.length >= 12 && norm.length >= 12 && (s.includes(norm) || norm.includes(s))));
+  };
+  const showTrapNote = Boolean(reviewBlock.trapNote && !isDupShown(reviewBlock.trapNote));
+  if (showTrapNote) shownLinesNorm.push(normalizeDedupLine(reviewBlock.trapNote));
   const dedupChecks = (item.checks || []).filter((c) => {
     const clean = String(c || '').trim();
-    if (!clean) return false;
-    return clean !== whySentence && clean !== reviewBlock.complaint && clean !== reviewBlock.trapNote;
+    if (!clean || isDupShown(clean)) return false;
+    shownLinesNorm.push(normalizeDedupLine(clean));
+    return true;
   });
 
   sheetPanel.innerHTML = `
@@ -3412,6 +3527,32 @@ function openDetailSheet(item) {
         <span class="sheet-why-kicker">한눈에 보는 결론</span>
         <p class="sheet-why-sentence">${escapeHtml(whySentence)}</p>
       </div>
+
+      ${issueTrend ? `
+        <div class="sheet-brand-radar is-issue">
+          <div class="sheet-brand-radar-top">
+            <span class="trend-pill is-issue">브랜드 주의 확인</span>
+            <strong>${escapeHtml(issueTrend.brand)} · ${escapeHtml(issueTrend.date)}</strong>
+          </div>
+          <p class="sheet-brand-radar-title">${escapeHtml(issueTrend.title)}</p>
+          <div class="sheet-brand-radar-actions">
+            <button type="button" id="sheet-trend-notice-btn" class="btn-secondary btn-sm">주의 내용 보기</button>
+            <button type="button" id="sheet-trend-safe-alt-btn" class="btn-primary btn-sm">이슈 없는 대안 제품 보기 →</button>
+          </div>
+        </div>
+      ` : (newTrend ? `
+        <div class="sheet-brand-radar is-new">
+          <div class="sheet-brand-radar-top">
+            <span class="trend-pill is-new">브랜드 신제품 소식</span>
+            <strong>${escapeHtml(newTrend.brand)} · ${escapeHtml(newTrend.date)}</strong>
+          </div>
+          <p class="sheet-brand-radar-title">${escapeHtml(newTrend.title)}</p>
+          <div class="sheet-brand-radar-actions">
+            <button type="button" id="sheet-trend-notice-btn" class="btn-secondary btn-sm">신제품 요약 보기</button>
+            <button type="button" id="sheet-trend-new-compare-btn" class="btn-primary btn-sm">관련 후기·스펙 찾아보기 →</button>
+          </div>
+        </div>
+      ` : '')}
 
       <div class="sheet-trust-box">
         <div class="sheet-trust-head">
@@ -3462,7 +3603,7 @@ function openDetailSheet(item) {
             <p>${escapeHtml(reviewBlock.complaint)}</p>
           </div>
         ` : ''}
-        ${reviewBlock.trapNote && reviewBlock.trapNote !== reviewBlock.complaint ? `
+        ${showTrapNote ? `
           <div class="sheet-review-trap">
             <strong>사기 전 알면 좋은 점</strong>
             <p>${escapeHtml(reviewBlock.trapNote)}</p>
@@ -3773,6 +3914,48 @@ function openDetailSheet(item) {
       compareSearchQuery = '';
       switchTab('scanner');
       setScannerMode('compare');
+    });
+  }
+  const trendNoticeBtn = document.getElementById('sheet-trend-notice-btn');
+  const activeSheetTrend = issueTrend || newTrend;
+  if (trendNoticeBtn && activeSheetTrend) {
+    trendNoticeBtn.addEventListener('click', () => {
+      closeDetailSheet();
+      state.mySubOrigin = 'home';
+      state.focusTrendId = activeSheetTrend.id;
+      switchTab('my');
+      renderMyPage('notices');
+    });
+  }
+  const trendSafeAltBtn = document.getElementById('sheet-trend-safe-alt-btn');
+  if (trendSafeAltBtn && issueTrend) {
+    trendSafeAltBtn.addEventListener('click', () => {
+      const targetCat = issueTrend.safeAltCategory || item.category || '수납·행거';
+      closeDetailSheet();
+      switchTab('scanner');
+      setScannerMode('search');
+      state.activePassRuleId = '';
+      state.selectedFilter = { label: targetCat, type: 'cat', value: targetCat };
+      state.selectedVerdict = 'PASS';
+      document.querySelectorAll('#verdict-filter-bar .vfilter-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.verdict === 'PASS');
+      });
+      if (searchInput) searchInput.value = '';
+      if (customOutEl) customOutEl.innerHTML = '';
+      openScannerResults(`이슈 없는 대안 · ${targetCat}`);
+      renderItems();
+    });
+  }
+  const trendNewCompareBtn = document.getElementById('sheet-trend-new-compare-btn');
+  if (trendNewCompareBtn && newTrend) {
+    trendNewCompareBtn.addEventListener('click', () => {
+      closeDetailSheet();
+      switchTab('scanner');
+      setScannerMode('search');
+      if (searchInput) {
+        searchInput.value = newTrend.searchKeyword || newTrend.brand;
+        runScannerSearch();
+      }
     });
   }
   const copyShareBtn = document.getElementById('sheet-copy-share-btn');
@@ -4256,6 +4439,7 @@ function saveLocalAutoItem(item) {
   const curr = loadLocalAutoItems().filter((x) => x.id !== item.id && x.name !== item.name);
   curr.unshift(item);
   localStorage.setItem(STORAGE_KEYS.autoItems, JSON.stringify(curr.slice(0, 12)));
+  if (typeof renderAllHomeInterestFeeds === 'function') renderAllHomeInterestFeeds();
 }
 
 function renderAutoCollectedChips(serverEntries = null) {
@@ -4363,6 +4547,7 @@ function renderCustomScanResult({ analyzedItem, engineLabel, urlStatusNote, rawI
   const urls = buildShopUrls(shopKeyword);
   const crossUrls = buildCrossVerifyUrls(shopKeyword);
   const ytList = Array.isArray(analyzedItem.youtubeVideos) ? analyzedItem.youtubeVideos : [];
+  const altCompareTarget = resolveAltCompareItem(analyzedItem);
   customOutEl.innerHTML = `
     <div class="engine-meta-banner">
       <span>${escapeHtml(engineLabel)}</span>
@@ -4387,6 +4572,16 @@ function renderCustomScanResult({ analyzedItem, engineLabel, urlStatusNote, rawI
       </div>
     ` : ''}
     ${renderYukaCard(analyzedItem)}
+    <div class="live-compare-cta-row">
+      ${altCompareTarget ? `
+        <button type="button" id="live-auto-compare-btn" class="btn-primary btn-full" style="font-size:13.5px;">
+          검증 추천 '${escapeHtml(altCompareTarget.name)}'과 A vs B 비교 →
+        </button>
+      ` : ''}
+      <button type="button" id="live-pick-compare-btn" class="btn-secondary btn-full" style="font-size:13px;">
+        다른 제품과 직접 A vs B 비교하기
+      </button>
+    </div>
     ${ytList.length ? `
       <div class="drill-yt-box" style="margin:10px 0;">
         <span class="drill-yt-head">▶ 유튜브 실후기 · 단점 영상 (${ytList.length}건 감지됨)</span>
@@ -4410,6 +4605,7 @@ function renderCustomScanResult({ analyzedItem, engineLabel, urlStatusNote, rawI
         <a href="${analyzedItem.sourceUrl || urls.ohouse}" target="_blank" rel="noopener noreferrer" class="btn-ohouse">${analyzedItem.sourceUrl ? '원본 링크 열기 →' : '오늘의집 실후기 →'}</a>
         <a href="${urls.coupang}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding:11px 10px;font-size:13.5px;font-weight:800;">쿠팡 리뷰 보기 →</a>
       </div>
+      ${urls.hasCoupangAffiliate ? `<p class="ftc-affiliate-note" style="margin:0 0 8px;">${escapeHtml(AFFILIATE_CONFIG.disclosureText)}</p>` : ''}
       <div class="sheet-share-row">
         <button type="button" id="live-copy-share-btn" class="btn-share-chip is-kakao">${KAKAO_LOGO_SVG}<span>카톡 요약 복사</span></button>
         <button type="button" id="live-story-share-btn" class="btn-share-chip is-story">${INSTA_LOGO_SVG}<span>인스타 스토리</span></button>
@@ -4473,6 +4669,30 @@ function renderCustomScanResult({ analyzedItem, engineLabel, urlStatusNote, rawI
     });
   });
 
+  const liveAutoCmpBtn = document.getElementById('live-auto-compare-btn');
+  if (liveAutoCmpBtn && altCompareTarget) {
+    liveAutoCmpBtn.addEventListener('click', () => {
+      saveLocalAutoItem(analyzedItem);
+      activeCompareA = analyzedItem.id;
+      activeCompareB = altCompareTarget.id;
+      comparePickerTarget = null;
+      compareSearchQuery = '';
+      trackEvent('live_auto_compare', { a_id: analyzedItem.id, b_id: altCompareTarget.id });
+      setScannerMode('compare');
+    });
+  }
+  const livePickCmpBtn = document.getElementById('live-pick-compare-btn');
+  if (livePickCmpBtn) {
+    livePickCmpBtn.addEventListener('click', () => {
+      saveLocalAutoItem(analyzedItem);
+      activeCompareA = analyzedItem.id;
+      activeCompareB = '';
+      comparePickerTarget = 'B';
+      compareSearchQuery = '';
+      compareSearchCat = COMPARE_PICK_CATEGORIES.some((c) => c.id === analyzedItem.category) ? analyzedItem.category : 'ALL';
+      setScannerMode('compare');
+    });
+  }
   const liveCopyBtn = document.getElementById('live-copy-share-btn');
   if (liveCopyBtn) {
     liveCopyBtn.addEventListener('click', () => {
@@ -4790,7 +5010,11 @@ function getFilteredCompareItems() {
   const activeExcludeRules = getActiveCompareExcludeRules();
   let hiddenByExclude = 0;
 
-  const list = ITEMS_DB.filter((it) => {
+  const autoItems = loadLocalAutoItems();
+  const autoIds = new Set(autoItems.map((it) => it.id));
+  const combined = [...autoItems, ...ITEMS_DB.filter((it) => !autoIds.has(it.id))];
+
+  const list = combined.filter((it) => {
     if (!q && compareSearchCat !== 'ALL' && it.category !== compareSearchCat) return false;
     if (q) {
       const hay = `${it.name} ${it.brand} ${it.category} ${it.oneLiner || ''} ${(it.chips || []).join(' ')}`.toLowerCase();
@@ -4802,14 +5026,14 @@ function getFilteredCompareItems() {
     }
     return true;
   });
-  return { items: list, hiddenByExclude };
+  return { items: list, hiddenByExclude, autoIds };
 }
 
 function renderComparePickerList() {
   const listEl = document.getElementById('compare-picker-list');
   const countEl = document.getElementById('compare-picker-count');
   if (!listEl) return;
-  const { items, hiddenByExclude } = getFilteredCompareItems();
+  const { items, hiddenByExclude, autoIds } = getFilteredCompareItems();
   const selectedId = comparePickerTarget === 'A' ? activeCompareA : activeCompareB;
   const otherId = comparePickerTarget === 'A' ? activeCompareB : activeCompareA;
 
@@ -4825,23 +5049,34 @@ function renderComparePickerList() {
     return;
   }
 
-  listEl.innerHTML = items.map((it) => {
+  const renderPickItem = (it) => {
     const vm = verdictMeta(it.verdict);
     const isCurrent = it.id === selectedId;
     const isOther = it.id === otherId;
+    const isAuto = autoIds.has(it.id);
     return `
-      <button type="button" class="compare-picker-item ${isCurrent ? 'is-current' : ''}" data-pick-id="${escapeHtml(it.id)}">
+      <button type="button" class="compare-picker-item ${isCurrent ? 'is-current' : ''} ${isAuto ? 'is-auto-pick' : ''}" data-pick-id="${escapeHtml(it.id)}">
         <div class="compare-picker-item-main">
           <span class="verdict-pill ${vm.cls}">${vm.text}</span>
           <div class="compare-picker-item-text">
-            <strong>${escapeHtml(it.name)}</strong>
+            <strong>${isAuto ? '방금 찾은 상품 · ' : ''}${escapeHtml(it.name)}</strong>
             <span>${escapeHtml(it.brand)} · ${escapeHtml(it.category)} · ${escapeHtml(it.priceTier)}</span>
           </div>
         </div>
         <span class="compare-picker-item-tag">${isCurrent ? '현재 선택' : (isOther ? '상대 제품' : '고르기')}</span>
       </button>
     `;
-  }).join('');
+  };
+
+  const autoGroup = items.filter((it) => autoIds.has(it.id));
+  const dbGroup = items.filter((it) => !autoIds.has(it.id));
+  listEl.innerHTML = autoGroup.length
+    ? `
+      <div class="compare-picker-subhead">방금 찾은 링크 · 검색 상품 (${autoGroup.length}종)</div>
+      ${autoGroup.map(renderPickItem).join('')}
+      ${dbGroup.length ? `<div class="compare-picker-subhead">검증 제품 목록 (${dbGroup.length}종)</div>${dbGroup.map(renderPickItem).join('')}` : ''}
+    `
+    : dbGroup.map(renderPickItem).join('');
 
   listEl.querySelectorAll('.compare-picker-item').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -4903,8 +5138,8 @@ function renderCompareView() {
   const outEl = document.getElementById('compare-output');
   if (!outEl) return;
 
-  const itemA = ITEMS_DB.find((it) => it.id === activeCompareA) || null;
-  const itemB = ITEMS_DB.find((it) => it.id === activeCompareB) || null;
+  const itemA = findItemById(activeCompareA);
+  const itemB = findItemById(activeCompareB);
   const hasBoth = Boolean(itemA && itemB);
   const savedProfile = loadSavedRoomProfile();
   const pickedAnchor = itemA || itemB || null;
@@ -4989,7 +5224,20 @@ function renderCompareView() {
     const goodTextB = trimWholeClause(itemB.goodLine || itemB.oneLiner || '', 42);
     const checkTextA = trimWholeClause(itemA.checkLine || (itemA.checks && itemA.checks[0]) || '특이 주의 없음', 42);
     const checkTextB = trimWholeClause(itemB.checkLine || (itemB.checks && itemB.checks[0]) || '특이 주의 없음', 42);
-    const interiorFit = evaluateCompareInteriorFit(itemA, itemB, savedProfile);
+    const bothNonFurn = isNonFurnitureCategory(itemA.category) && isNonFurnitureCategory(itemB.category);
+    const interiorFit = bothNonFurn ? null : evaluateCompareInteriorFit(itemA, itemB, savedProfile);
+
+    const creatorProofText = (it) => {
+      if (it.creatorPick && it.creatorPick.source) {
+        return `${it.creatorPick.source}${it.creatorPick.sponsored === false ? ' (비협찬)' : ''}`;
+      }
+      if (Array.isArray(it.youtubeVideos) && it.youtubeVideos.length) {
+        return `유튜브 실후기 ${it.youtubeVideos.length}건`;
+      }
+      return '일반 스펙·후기';
+    };
+    const proofTextA = creatorProofText(itemA);
+    const proofTextB = creatorProofText(itemB);
 
     const compareRows = [
       {
@@ -5005,11 +5253,17 @@ function renderCompareView() {
         rightHtml: `<span class="evidence-mini-pill ${resB.evidence.cls}">${escapeHtml(resB.evidence.shortLabel)}</span>`
       },
       {
+        label: '실사용·유튜브 출처',
+        same: proofTextA === proofTextB,
+        leftHtml: `<span style="font-size:11.5px;line-height:1.35;color:var(--fg-neutral-muted);font-weight:700;">${escapeHtml(proofTextA)}</span>`,
+        rightHtml: `<span style="font-size:11.5px;line-height:1.35;color:var(--fg-neutral-muted);font-weight:700;">${escapeHtml(proofTextB)}</span>`
+      },
+      ...(!bothNonFurn && interiorFit ? [{
         label: `인테리어 조화 (${escapeHtml(interiorFit.targetToneLabel)})`,
         same: interiorFit.left.text === interiorFit.right.text,
         leftHtml: `<strong class="${interiorFit.left.cls}" style="font-size:12px;line-height:1.4;">${escapeHtml(interiorFit.left.text)}</strong>`,
         rightHtml: `<strong class="${interiorFit.right.cls}" style="font-size:12px;line-height:1.4;">${escapeHtml(interiorFit.right.text)}</strong>`
-      },
+      }] : []),
       {
         label: '가격대',
         same: (itemA.priceTier || '') === (itemB.priceTier || ''),
@@ -5023,19 +5277,19 @@ function renderCompareView() {
         rightHtml: `<span style="font-size:12.5px;line-height:1.4;color:var(--fg-neutral);">${escapeHtml(specB)}</span>`
       },
       {
-        label: '청소·관리 부담',
+        label: bothNonFurn ? '세척·관리 부담' : '청소·관리 부담',
         same: itemA.specs.dust === itemB.specs.dust,
         leftHtml: `<strong class="${itemA.specs.dust <= itemB.specs.dust ? 'compare-win' : 'compare-lose'}">부담 ${itemA.specs.dust}/5</strong>`,
         rightHtml: `<strong class="${itemB.specs.dust <= itemA.specs.dust ? 'compare-win' : 'compare-lose'}">부담 ${itemB.specs.dust}/5</strong>`
       },
       {
-        label: '보증금·주의',
+        label: bothNonFurn ? '설치·안전 주의' : '보증금·주의',
         same: itemA.specs.deposit === itemB.specs.deposit,
         leftHtml: `<strong class="${itemA.specs.deposit <= itemB.specs.deposit ? 'compare-win' : 'compare-lose'}">주의 ${itemA.specs.deposit}/5</strong>`,
         rightHtml: `<strong class="${itemB.specs.deposit <= itemA.specs.deposit ? 'compare-win' : 'compare-lose'}">주의 ${itemB.specs.deposit}/5</strong>`
       },
       {
-        label: '고장·소모 부담',
+        label: bothNonFurn ? '고장·소모품 부담' : '고장·소모 부담',
         same: itemA.specs.trouble === itemB.specs.trouble,
         leftHtml: `<strong class="${itemA.specs.trouble <= itemB.specs.trouble ? 'compare-win' : 'compare-lose'}">부담 ${itemA.specs.trouble}/5</strong>`,
         rightHtml: `<strong class="${itemB.specs.trouble <= itemA.specs.trouble ? 'compare-win' : 'compare-lose'}">부담 ${itemB.specs.trouble}/5</strong>`
@@ -5060,6 +5314,12 @@ function renderCompareView() {
       }
     ];
     const shownRows = compareDiffOnly ? compareRows.filter((r) => !r.same) : compareRows;
+    const pickUrls = buildShopUrls(pickItem.altSearchKeyword || pickItem.name, pickItem.id);
+    const nonFurnSummary = bothNonFurn
+      ? ((itemA.specs.dust + itemA.specs.trouble) === (itemB.specs.dust + itemB.specs.trouble)
+        ? '두 제품 모두 세척·유지관리와 소모품 부담이 비슷한 편이에요. 실제 사용 환경과 강점을 보고 골라보세요.'
+        : `${(itemA.specs.dust + itemA.specs.trouble) < (itemB.specs.dust + itemB.specs.trouble) ? itemA.name : itemB.name} 쪽이 세척·소모품·고장 관리 부담이 더 가벼워요.`)
+      : '';
 
     bodyHtml = `
       <div class="compare-reset-row">
@@ -5079,15 +5339,27 @@ function renderCompareView() {
         `).join('') : `<div class="compare-row" style="grid-template-columns:1fr;text-align:center;"><span class="text-secondary" style="font-size:13px;">두 제품의 주요 지표가 모두 동일합니다.</span></div>`}
       </div>
 
-      <div class="compare-interior-banner ${interiorFit.pairToneCls}">
-        <strong>공간 · 톤 조화 분석 (${escapeHtml(interiorFit.targetToneLabel)} 기준)</strong>
-        <p>${escapeHtml(interiorFit.pairSummary)}</p>
-      </div>
+      ${!bothNonFurn && interiorFit ? `
+        <div class="compare-interior-banner ${interiorFit.pairToneCls}">
+          <strong>공간 · 톤 조화 분석 (${escapeHtml(interiorFit.targetToneLabel)} 기준)</strong>
+          <p>${escapeHtml(interiorFit.pairSummary)}</p>
+        </div>
+      ` : `
+        <div class="compare-interior-banner is-neutral">
+          <strong>생활 · 소형가전 유지관리 · 호환 비교</strong>
+          <p>${escapeHtml(nonFurnSummary)}</p>
+        </div>
+      `}
 
       <div class="compare-winner-banner">
         ${winner
           ? `<strong class="compare-reco-title">✓ 내 기준 추천 (${scoreA}점 vs ${scoreB}점): ${escapeHtml(winner.name)}</strong><p class="compare-reco-desc">${escapeHtml(loser.name)} 대비 '${escapeHtml(activeWeightObj.label)}' 조건과 유지관리 부담이 더 유리합니다.</p>`
           : `<strong class="compare-reco-title">두 제품 점수가 같아요 (${scoreA}점)</strong><p class="compare-reco-desc">위 가격대와 핵심 사양·아쉬운 점을 보고 용도에 맞게 골라보세요.</p>`}
+        <div class="dual-link-row" style="margin-top:10px;">
+          <a href="${pickUrls.coupang}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding:11px 10px;font-size:13.5px;font-weight:800;">${winner ? '추천 제품 쿠팡 확인 →' : '쿠팡 가격 확인 →'}</a>
+          <a href="${pickUrls.ohouse}" target="_blank" rel="noopener noreferrer" class="btn-ohouse">오늘의집 실후기 →</a>
+        </div>
+        ${pickUrls.hasCoupangAffiliate ? `<p class="ftc-affiliate-note" style="margin:6px 0 8px;">${escapeHtml(AFFILIATE_CONFIG.disclosureText)}</p>` : ''}
         <div class="compare-winner-actions">
           ${(() => {
             const shortName = (n) => {
@@ -5309,7 +5581,7 @@ function renderCompareView() {
     });
     outEl.querySelectorAll('[data-cmp-detail]').forEach((el) => {
       el.addEventListener('click', () => {
-        const found = ITEMS_DB.find((x) => x.id === el.dataset.cmpDetail);
+        const found = findItemById(el.dataset.cmpDetail);
         if (found) openDetailSheet(found);
       });
     });
@@ -6068,6 +6340,92 @@ function renderScaleQuizHint() {
   `;
 }
 
+function renderDeskClearanceCheck() {
+  const box = document.getElementById('scale-desk-clearance');
+  if (!box) return;
+  if (state.scaleMode !== 'desk') {
+    box.classList.add('hidden');
+    return;
+  }
+  box.classList.remove('hidden');
+
+  const isShallow = state.deskDepth === 'shallow';
+  const hasFrame = state.deskEdge === 'frame';
+  let verdictTitle = '27인치 모니터암 + 스크린바 모두 여유롭게 설치 가능';
+  let verdictTone = 'is-safe';
+  let verdictDesc = '깊이 70cm 이상 일자 상판이면 모니터 화면 거리(55~65cm)와 클램프 고정이 가장 안정적이에요.';
+
+  if (isShallow && hasFrame) {
+    verdictTitle = '클램프 간섭 · 화면 거리 모두 좁아요';
+    verdictTone = 'is-danger';
+    verdictDesc = '깊이 60cm 이하에 테두리 철제 프레임까지 있으면 모니터암 집게가 걸리고 눈이 가까워져요. 스탠드형 모니터나 벽걸이형 보조등을 고르세요.';
+  } else if (isShallow) {
+    verdictTitle = '깊이 60cm 이하 · 슬림 모니터암 또는 받침대 권장';
+    verdictTone = 'is-warn';
+    verdictDesc = '큰 32인치 모니터는 눈이 너무 가까워질 수 있어요. 24~27인치 + 뒤쪽 돌출 적은 슬림 암이나 모니터 라이트바를 추천해요.';
+  } else if (hasFrame) {
+    verdictTitle = '테두리 프레임 있음 · 클램프 안쪽 간격(4cm+) 확인';
+    verdictTone = 'is-warn';
+    verdictDesc = '책상 테두리 밑 철제 뼈대가 4cm 안에 붙어 있으면 모니터암이나 전선 트레이 집게가 안 물릴 수 있어요. 고리 깊이부터 확인하세요.';
+  }
+
+  box.innerHTML = `
+    <div class="desk-clearance-head">
+      <span class="desk-clearance-pill">데스크테리어 · 조명 전용</span>
+      <strong>책상 깊이 · 거치 여유 1초 체크</strong>
+    </div>
+    <p class="desk-clearance-sub">방 가구 동선과 별개로, 모니터암·라이트바·전선 트레이 설치 조건만 확인해요.</p>
+    <div class="desk-clearance-controls">
+      <div class="desk-clearance-group">
+        <span>책상 깊이</span>
+        <div class="desk-clearance-btns">
+          <button type="button" class="chip ${!isShallow ? 'active' : ''}" data-desk-depth="deep">70cm 이상</button>
+          <button type="button" class="chip ${isShallow ? 'active' : ''}" data-desk-depth="shallow">60cm 이하</button>
+        </div>
+      </div>
+      <div class="desk-clearance-group">
+        <span>상판 테두리</span>
+        <div class="desk-clearance-btns">
+          <button type="button" class="chip ${!hasFrame ? 'active' : ''}" data-desk-edge="flat">일자 상판(턱 없음)</button>
+          <button type="button" class="chip ${hasFrame ? 'active' : ''}" data-desk-edge="frame">밑에 철제 프레임 있음</button>
+        </div>
+      </div>
+    </div>
+    <div class="desk-clearance-verdict ${verdictTone}">
+      <strong>${escapeHtml(verdictTitle)}</strong>
+      <p>${escapeHtml(verdictDesc)}</p>
+    </div>
+    <button type="button" id="scale-open-deskterior-btn" class="btn-secondary btn-sm btn-full" style="margin-top:8px;">데스크테리어 검증 제품 바로 보기 →</button>
+  `;
+
+  box.querySelectorAll('[data-desk-depth]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.deskDepth = btn.dataset.deskDepth;
+      renderDeskClearanceCheck();
+    });
+  });
+  box.querySelectorAll('[data-desk-edge]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.deskEdge = btn.dataset.deskEdge;
+      renderDeskClearanceCheck();
+    });
+  });
+  const goBtn = document.getElementById('scale-open-deskterior-btn');
+  if (goBtn) {
+    goBtn.addEventListener('click', () => {
+      switchTab('scanner');
+      setScannerMode('search');
+      state.activePassRuleId = '';
+      state.selectedFilter = { label: '데스크테리어', type: 'domain', value: ['데스크테리어'] };
+      state.selectedVerdict = 'ALL';
+      if (searchInput) searchInput.value = '';
+      if (customOutEl) customOutEl.innerHTML = '';
+      openScannerResults('데스크테리어');
+      renderItems();
+    });
+  }
+}
+
 function renderHumanScaleDiagram() {
   const s = calcHumanScale(state.scaleHeight, state.scaleMode);
   const modeInfo = HUMAN_SCALE_MODES[state.scaleMode];
@@ -6077,6 +6435,7 @@ function renderHumanScaleDiagram() {
 
   renderArchitecturalSvg(s);
   renderScaleQuizHint();
+  renderDeskClearanceCheck();
 
   const specs = [
     { label: state.scaleMode === 'floor' ? '좌식 테이블' : '책상 높이', val: `${state.scaleMode === 'floor' ? s.floorTable : s.deskHeight} cm` },
@@ -6469,6 +6828,71 @@ function buildIcsFile(alarms) {
   showToast('캘린더(.ics) 저장 완료');
 }
 
+function shareTrendSafetyCard(trend) {
+  if (!trend) return;
+  const base = location.protocol.startsWith('http') ? `${location.origin}${location.pathname}` : 'https://nope-room.vercel.app/';
+  const url = `${base}?trend=${encodeURIComponent(trend.id)}`;
+  const tag = trend.type === '이슈·주의' ? '리콜·안전 확인' : '신제품 소식';
+  const msg = `[NOPE! ${tag}] ${trend.brand}\n${trend.title}\n${trend.summary}\n대안·확인 사항 보기 👉 ${url}`;
+  copyTextToClipboard(msg, '단톡방·가족 공유 문구 복사 완료!');
+  trackEvent('trend_share_copy', { trend_id: trend.id, type: trend.type });
+}
+
+function openSafeAlternativesForTrend(trend) {
+  if (!trend) return;
+  if (trend.type === '이슈·주의') {
+    const targetCat = trend.safeAltCategory || '수납·행거';
+    switchTab('scanner');
+    setScannerMode('search');
+    state.activePassRuleId = '';
+    state.selectedFilter = { label: targetCat, type: 'cat', value: targetCat };
+    state.selectedVerdict = 'PASS';
+    document.querySelectorAll('#verdict-filter-bar .vfilter-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.verdict === 'PASS');
+    });
+    if (searchInput) searchInput.value = '';
+    if (customOutEl) customOutEl.innerHTML = '';
+    openScannerResults(`이슈 없는 대안 · ${targetCat}`);
+    renderItems();
+    return;
+  }
+  switchTab('scanner');
+  setScannerMode('search');
+  if (searchInput) {
+    searchInput.value = trend.searchKeyword || trend.brand || '';
+    runScannerSearch();
+  }
+}
+
+function renderRoutineSafetySlot() {
+  const slot = document.getElementById('routine-safety-share-slot');
+  if (!slot) return;
+  const touchedIds = getUserTouchedBrandAlertIds();
+  const issueTrends = BRAND_TRENDS.filter((t) => t.type === '이슈·주의');
+  const picked = issueTrends.find((t) => touchedIds.has(t.id)) || issueTrends[0];
+  if (!picked) {
+    slot.classList.add('hidden');
+    return;
+  }
+  slot.classList.remove('hidden');
+  const isTouched = touchedIds.has(picked.id);
+  slot.innerHTML = `
+    <div class="routine-safety-head">
+      <span class="trend-pill is-issue">${isTouched ? '내 관심 브랜드 안전 알림' : '우리 집 제품 안전 확인'}</span>
+      <strong>${escapeHtml(picked.brand)} · ${escapeHtml(picked.date)}</strong>
+    </div>
+    <p class="routine-safety-title">${escapeHtml(picked.title)}</p>
+    <div class="routine-safety-actions">
+      <button type="button" id="routine-share-safety-btn" class="btn-share-chip is-kakao">${KAKAO_LOGO_SVG}<span>가족·단톡방에 알리기</span></button>
+      <button type="button" id="routine-safe-alt-btn" class="btn-secondary btn-sm">안전 대안 보기 →</button>
+    </div>
+  `;
+  const shareBtn = document.getElementById('routine-share-safety-btn');
+  if (shareBtn) shareBtn.addEventListener('click', () => shareTrendSafetyCard(picked));
+  const altBtn = document.getElementById('routine-safe-alt-btn');
+  if (altBtn) altBtn.addEventListener('click', () => openSafeAlternativesForTrend(picked));
+}
+
 function renderCycleAlarms() {
   const wrap = document.getElementById('cycle-alarms-list');
   const saved = loadCycleState();
@@ -6527,6 +6951,7 @@ function renderCycleAlarms() {
     row.querySelector('.ics-one-btn').addEventListener('click', () => buildIcsFile([alarm]));
     wrap.appendChild(row);
   });
+  renderRoutineSafetySlot();
 }
 
 document.getElementById('export-all-ics-btn').addEventListener('click', () => buildIcsFile(CYCLE_ALARMS));
@@ -6844,6 +7269,41 @@ function renderSharedArrivalBanner(profileId, nick) {
   banner.classList.remove('hidden');
 }
 
+function renderSharedTrendBanner(trendId) {
+  const banner = document.getElementById('shared-arrival-banner');
+  if (!banner) return;
+  const trend = BRAND_TRENDS.find((t) => t.id === trendId);
+  if (!trend) {
+    banner.classList.add('hidden');
+    return;
+  }
+  const isIssue = trend.type === '이슈·주의';
+  banner.innerHTML = `
+    <div class="shared-trend-top">
+      <span class="trend-pill ${isIssue ? 'is-issue' : 'is-new'}">${escapeHtml(trend.type)}</span>
+      <span class="shared-trend-brand">${escapeHtml(trend.brand)} · ${escapeHtml(trend.date)}</span>
+    </div>
+    <p class="shared-arrival-title" style="margin-top:6px;">${escapeHtml(trend.title)}</p>
+    <p class="shared-arrival-sub">${escapeHtml(trend.summary)}</p>
+    <div class="shared-trend-actions">
+      <button type="button" id="shared-trend-alt-btn" class="btn-primary btn-sm">${isIssue ? '이슈 없는 대안 제품 보기 →' : '관련 후기·스펙 찾아보기 →'}</button>
+      <button type="button" id="shared-trend-notice-btn" class="btn-secondary btn-sm">자세히 보기</button>
+    </div>
+  `;
+  banner.classList.remove('hidden');
+  const altBtn = document.getElementById('shared-trend-alt-btn');
+  if (altBtn) altBtn.addEventListener('click', () => openSafeAlternativesForTrend(trend));
+  const detailBtn = document.getElementById('shared-trend-notice-btn');
+  if (detailBtn) {
+    detailBtn.addEventListener('click', () => {
+      state.mySubOrigin = 'home';
+      state.focusTrendId = trend.id;
+      switchTab('my');
+      renderMyPage('notices');
+    });
+  }
+}
+
 function handleDeepLinks() {
   const params = new URLSearchParams(location.search);
   const utm = params.get('utm_source') || params.get('ref') || '';
@@ -6855,6 +7315,11 @@ function handleDeepLinks() {
     }
   }
 
+  const sharedTrend = params.get('trend');
+  if (sharedTrend) {
+    renderSharedTrendBanner(sharedTrend);
+  }
+
   const sharedType = params.get('type');
   if (sharedType) {
     renderSharedArrivalBanner(sharedType, params.get('nick') || '');
@@ -6863,8 +7328,8 @@ function handleDeepLinks() {
   const compareParam = params.get('compare');
   if (compareParam) {
     const [idA, idB] = compareParam.split(',').map((s) => s.trim()).filter(Boolean);
-    const hitA = ITEMS_DB.find((it) => it.id === idA);
-    const hitB = ITEMS_DB.find((it) => it.id === idB);
+    const hitA = findItemById(idA);
+    const hitB = findItemById(idB);
     if (hitA && hitB) {
       activeCompareA = hitA.id;
       activeCompareB = hitB.id;
@@ -7262,10 +7727,11 @@ function renderAccountSheet(tab = activeAccountTab) {
 
     ${tab === 'wishlist' ? `
       <div class="sheet-interest-box">
-        <span class="sheet-interest-label">관심 분야 (홈 신제품·이슈 맞춤)</span>
+        <span class="sheet-interest-label">관심 분야 최대 3개 (홈 신제품·이슈 맞춤)</span>
         <div class="home-interest-chips" style="padding-bottom:2px;">
           ${HOME_INTEREST_DOMAINS.map((d) => {
-            const active = (state.homeInterestDomain || 'ALL') === d.id;
+            const activeIds = state.homeInterestDomains || [];
+            const active = d.id === 'ALL' ? activeIds.length === 0 : activeIds.includes(d.id);
             return `<button type="button" class="home-interest-chip ${active ? 'active' : ''}" data-sheet-domain="${escapeHtml(d.id)}">${escapeHtml(d.label)}</button>`;
           }).join('')}
         </div>
@@ -7335,14 +7801,15 @@ function renderAccountSheet(tab = activeAccountTab) {
           <p class="text-secondary" style="font-size:12.5px;margin-bottom:14px;">제품 상세나 아래 추천 품목에서 <strong>♡ 담기</strong>를 누르면 예산과 조합 점검을 계산해 드려요.</p>
           <button type="button" id="wish-go-scanner-btn" class="btn-primary btn-full">${ITEMS_DB.length}종 제품 둘러보기 →</button>
           ${(() => {
-            const domainPass = ITEMS_DB.filter((it) => it.verdict === 'PASS' && matchHomeInterestItem(it, state.homeInterestDomain));
+            const activeIds = state.homeInterestDomains || [];
+            const domainPass = ITEMS_DB.filter((it) => it.verdict === 'PASS' && matchHomeInterestItem(it, activeIds));
             const starterList = (domainPass.length >= 3 ? domainPass : ITEMS_DB.filter((it) => it.verdict === 'PASS'))
               .slice()
               .sort((a, b) => ((b.creatorPick ? 2 : 0) + (b.reviewPulse ? 1 : 0)) - ((a.creatorPick ? 2 : 0) + (a.reviewPulse ? 1 : 0)))
               .slice(0, 3);
             if (!starterList.length) return '';
             const activeDomainLabel = hasExplicitInterestDomain()
-              ? (HOME_INTEREST_DOMAINS.find((d) => d.id === state.homeInterestDomain)?.label || state.homeInterestDomain)
+              ? activeIds.map((id) => HOME_INTEREST_DOMAINS.find((d) => d.id === id)?.label || id).join('·')
               : '인기';
             return `
               <div class="wish-starter-wrap">
@@ -7427,17 +7894,23 @@ function renderAccountSheet(tab = activeAccountTab) {
   accountSheetPanel.querySelectorAll('[data-sheet-domain]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const nextId = btn.dataset.sheetDomain || 'ALL';
-      const changed = nextId !== state.homeInterestDomain;
-      state.homeInterestDomain = nextId;
-      try {
-        localStorage.setItem(STORAGE_KEYS.interestDomain, nextId);
-      } catch {
-        // ignore storage errors
-      }
-      if (changed && nextId !== 'ALL') {
-        const pickedObj = HOME_INTEREST_DOMAINS.find((d) => d.id === nextId);
-        showToast(`${pickedObj ? pickedObj.label : nextId} 관심 분야를 등록했어요`);
-        trackEvent('interest_domain_select', { domain: nextId });
+      if (nextId === 'ALL') {
+        state.homeInterestDomains = saveHomeInterestDomains([]);
+        showToast('전체 생활 영역 소식을 보여드릴게요');
+      } else {
+        const cur = Array.isArray(state.homeInterestDomains) ? [...state.homeInterestDomains] : [];
+        if (cur.includes(nextId)) {
+          state.homeInterestDomains = saveHomeInterestDomains(cur.filter((x) => x !== nextId));
+        } else {
+          if (cur.length >= 3) {
+            showToast('관심 분야는 최대 3개까지 고를 수 있어요');
+            return;
+          }
+          state.homeInterestDomains = saveHomeInterestDomains([...cur, nextId]);
+          const pickedObj = HOME_INTEREST_DOMAINS.find((d) => d.id === nextId);
+          showToast(`${pickedObj ? pickedObj.label : nextId} 관심 분야를 추가했어요`);
+          trackEvent('interest_domain_select', { domain: nextId });
+        }
       }
       renderAllHomeInterestFeeds();
       renderAccountSheet('wishlist');
@@ -7446,7 +7919,7 @@ function renderAccountSheet(tab = activeAccountTab) {
 
   accountSheetPanel.querySelectorAll('[data-wish-open]').forEach((el) => {
     el.addEventListener('click', () => {
-      const target = loadWishlist().find((x) => x.id === el.dataset.wishOpen) || ITEMS_DB.find((x) => x.id === el.dataset.wishOpen);
+      const target = loadWishlist().find((x) => x.id === el.dataset.wishOpen) || findItemById(el.dataset.wishOpen);
       if (target) {
         closeAccountSheet();
         openDetailSheet(target);
@@ -7984,16 +8457,19 @@ function renderMySubView(subView, container) {
         ${orderedTrends.map((t) => {
           const searchHref = `https://search.naver.com/search.naver?query=${encodeURIComponent(`${t.brand} ${t.title}`)}`;
           const isFocused = focusId && t.id === focusId;
+          const isIssue = t.type === '이슈·주의';
           return `
             <div class="my-notice-item ${isFocused ? 'is-focused-trend' : ''}">
               <div class="trend-meta-row">
-                <span class="trend-pill ${t.type === '이슈·주의' ? 'is-issue' : 'is-new'}">${escapeHtml(t.type)}</span>
+                <span class="trend-pill ${isIssue ? 'is-issue' : 'is-new'}">${escapeHtml(t.type)}</span>
                 <span class="my-notice-date">${escapeHtml(t.brand)} · ${escapeHtml(t.domain)} · ${escapeHtml(t.date)}</span>
               </div>
               <div class="my-notice-head">${escapeHtml(t.title)}</div>
               <p class="my-notice-body">${escapeHtml(t.summary)}</p>
-              <div style="margin-top:6px;">
-                <a href="${searchHref}" target="_blank" rel="noopener noreferrer" class="verify-link-chip" style="font-size:12px;padding:4px 10px;">공식 공지 · 뉴스 확인 ›</a>
+              <div class="my-notice-actions">
+                <button type="button" class="btn-primary btn-sm" data-trend-alt="${escapeHtml(t.id)}">${isIssue ? '이슈 없는 대안 보기 →' : '후기·스펙 찾아보기 →'}</button>
+                <button type="button" class="btn-secondary btn-sm" data-trend-share="${escapeHtml(t.id)}">단톡방 알리기</button>
+                <a href="${searchHref}" target="_blank" rel="noopener noreferrer" class="verify-link-chip" style="font-size:12px;padding:4px 10px;">공식 공지 확인 ›</a>
               </div>
             </div>
           `;
@@ -8010,6 +8486,18 @@ function renderMySubView(subView, container) {
         `).join('')}
       </div>
     `;
+    container.querySelectorAll('[data-trend-alt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const trend = BRAND_TRENDS.find((x) => x.id === btn.dataset.trendAlt);
+        if (trend) openSafeAlternativesForTrend(trend);
+      });
+    });
+    container.querySelectorAll('[data-trend-share]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const trend = BRAND_TRENDS.find((x) => x.id === btn.dataset.trendShare);
+        if (trend) shareTrendSafetyCard(trend);
+      });
+    });
   } else if (subView === 'support') {
     container.innerHTML = `
       ${backHead}
@@ -8190,7 +8678,7 @@ function initAppSplash() {
   const splash = document.getElementById('app-splash');
   if (!splash) return;
   const params = new URLSearchParams(location.search);
-  const hasDeepLink = Boolean(params.get('type') || params.get('compare') || params.get('item') || params.get('tab'));
+  const hasDeepLink = Boolean(params.get('type') || params.get('compare') || params.get('item') || params.get('tab') || params.get('trend'));
   const dismiss = () => {
     if (splash.classList.contains('is-leaving')) return;
     splash.classList.add('is-leaving');
@@ -8262,6 +8750,6 @@ if ('serviceWorker' in navigator) {
       caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
     }
   } else {
-    navigator.serviceWorker.register('./sw.js?v=nope110').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=nope111').catch(() => {});
   }
 }
