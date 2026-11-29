@@ -257,7 +257,7 @@ function inferCategoryServer(text) {
     ['데스크테리어', /키보드|마우스|웹캠|스피커|모니터암|장패드|usb허브|독|덱스/],
     ['구강·욕실케어', /칫솔|치약|치실|구강|가글|워터픽|혀클리너|면도/],
     ['집청소·세탁', /청소|물걸레|세제|캡슐|탈취|섬유유연|돌돌이|브러시|건조기시트|곰팡이/],
-    ['소형가전·주방', /가습기|제습기|서큘레이터|선풍기|청정기|커피|캡슐머신|포트|에어프라이|전자렌|토스터|믹서/],
+    ['소형가전·주방', /가습기|제습기|서큘레이터|선풍기|청정기|커피|캡슐머신|에스프레소|드롱기|포트|전기주전자|모슈|에어프라이|전자렌|토스터|발뮤다|오븐|믹서|밥솥|정수기|식세기|식기세척기|인덕션/],
     ['책상·의자', /책상|데스크|의자|체어|모니터|타공판|좌식|스탠딩/],
     ['수납·행거', /행거|옷장|드레스룸|서랍|선반|책장|수납|리빙박스|정리함|트롤리|캐비닛/],
     ['소파·침대·매트', /소파|카우치|빈백|스툴|침대|프레임|매트리스|토퍼|러그|카페트|매트/],
@@ -330,6 +330,10 @@ async function lookupSupabaseCache(cacheKey) {
     const rows = await res.json();
     if (!Array.isArray(rows) || !rows.length) return null;
     const row = rows[0];
+    // Never serve stale rule_fallback rows when live Gemini AI is enabled
+    if (row.source === 'rule_fallback' && (process.env.GEMINI_API_KEY || '').trim()) {
+      return null;
+    }
     if (SUPABASE_SERVICE_KEY) {
       fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${encodeURIComponent(row.id)}`, {
         method: 'PATCH',
@@ -465,14 +469,18 @@ async function analyzeWithGemini({ query, rawUrl, meta, youtubeVideos, imageBase
     required: ['brand', 'name', 'category', 'verdict', 'priceTier', 'chips', 'oneLiner', 'specs', 'goodLine', 'checkLine', 'tones', 'altName', 'altSearchKeyword']
   };
 
-  const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.5-flash'];
-  let lastErrStatus = 'unknown_error';
+  const modelsToTry = [
+    { id: 'gemini-3.5-flash-lite', timeoutMs: 6000 },
+    { id: 'gemini-3.6-flash', timeoutMs: 7500 },
+    { id: 'gemini-3.8-flash', timeoutMs: 7500 }
+  ];
+  const errReasons = [];
 
-  for (const modelId of modelsToTry) {
+  for (const { id: modelId, timeoutMs } of modelsToTry) {
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`, {
         method: 'POST',
-        signal: AbortSignal.timeout(7000),
+        signal: AbortSignal.timeout(timeoutMs),
         headers: {
           'Content-Type': 'application/json',
           'x-goog-api-key': apiKey
@@ -495,13 +503,13 @@ async function analyzeWithGemini({ query, rawUrl, meta, youtubeVideos, imageBase
         } catch {
           // ignore error body parse failure
         }
-        lastErrStatus = `${modelId}:${errCode}`;
+        errReasons.push(`${modelId}:${errCode}`);
         continue;
       }
       const payload = await res.json();
       const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!rawText) {
-        lastErrStatus = `${modelId}:empty_text`;
+        errReasons.push(`${modelId}:empty_text`);
         continue;
       }
       const parsed = JSON.parse(rawText);
@@ -534,10 +542,10 @@ async function analyzeWithGemini({ query, rawUrl, meta, youtubeVideos, imageBase
       };
       return { item, aiStatus: `ok:${modelId}` };
     } catch (err) {
-      lastErrStatus = `${modelId}:${err && err.name ? err.name : 'fetch_error'}`;
+      errReasons.push(`${modelId}:${err && err.name ? err.name : 'fetch_error'}`);
     }
   }
-  return { item: null, aiStatus: lastErrStatus };
+  return { item: null, aiStatus: errReasons.join(' | ') || 'unknown_error' };
 }
 
 function analyzeViaServerRules({ query, rawUrl, meta, imageNote, hasImage, roomProfile, youtubeVideos }) {
@@ -730,9 +738,9 @@ module.exports = async function handler(req, res) {
       };
     }
 
-    // 3) Save into Supabase public.products when service key is available
+    // 3) Save ONLY verified Gemini live analyses into Supabase public.products (never cache generic fallback)
     let cacheSaved = false;
-    if (cacheKey && !hasImage && (geminiItem || meta.title || rawQuery.length >= 2)) {
+    if (cacheKey && !hasImage && geminiItem) {
       cacheSaved = await saveSupabaseCache(cacheKey, item, sourceKind, cleanUrl);
     }
 

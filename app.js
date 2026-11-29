@@ -22,12 +22,12 @@ import {
   getRoomBaseRescue,
   ALT_ITEM_MAP,
   RESCUE_PATCH_RULES
-} from './data/app-data.js?v=nope111';
-import { QUIZ_VISUAL_PHOTOS } from './data/quiz-visuals.js?v=nope111';
-import { AFFILIATE_CONFIG } from './data/affiliate-links.js?v=nope111';
-import { SUPABASE_CONFIG } from './data/supabase-config.js?v=nope111';
-import { ANALYTICS_CONFIG } from './data/analytics-config.js?v=nope111';
-import { BRAND_TRENDS } from './data/brand-trends.js?v=nope111';
+} from './data/app-data.js?v=nope112';
+import { QUIZ_VISUAL_PHOTOS } from './data/quiz-visuals.js?v=nope112';
+import { AFFILIATE_CONFIG } from './data/affiliate-links.js?v=nope112';
+import { SUPABASE_CONFIG } from './data/supabase-config.js?v=nope112';
+import { ANALYTICS_CONFIG } from './data/analytics-config.js?v=nope112';
+import { BRAND_TRENDS } from './data/brand-trends.js?v=nope112';
 
 const KAKAO_LOGO_SVG = `<svg class="share-brand-ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.85 5.31 4.63 6.72l-1.08 3.96a.45.45 0 0 0 .67.5l4.6-3.04c.38.04.78.06 1.18.06 5.52 0 10-3.58 10-8s-4.48-8-10-8Z"/></svg>`;
 const INSTA_LOGO_SVG = `<svg class="share-brand-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>`;
@@ -487,6 +487,17 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function josaGwawa(word) {
+  const clean = String(word || '').replace(/[^\uAC00-\uD7A3a-zA-Z0-9]/g, '');
+  if (!clean) return '과(와)';
+  const ch = clean.charCodeAt(clean.length - 1);
+  if (ch >= 0xac00 && ch <= 0xd7a3) {
+    return (ch - 0xac00) % 28 > 0 ? '과' : '와';
+  }
+  if (/[013678lmnrLMNR]/.test(clean[clean.length - 1])) return '과';
+  return '와';
 }
 
 function showToast(msg) {
@@ -3285,10 +3296,11 @@ function resolveAltCompareItem(item) {
     .filter((x) => x && x.id !== item.id && x.category === item.category && x.verdict !== 'NOPE');
   if (sameCatPairs.length) return sameCatPairs[0];
 
+  const isAutoLive = String(item.id || '').startsWith('auto-');
   const nameTokens = String(item.name || '')
     .toLowerCase()
     .split(/[^a-z0-9가-힣]+/)
-    .filter((t) => t.length >= 2);
+    .filter((t) => t.length >= 2 && !/^(더|신형|정품|세트|미니|스마트|pro|max)$/i.test(t));
   const tokenHits = (x) => {
     if (!nameTokens.length) return 0;
     const hay = `${x.name} ${x.brand} ${(x.chips || []).join(' ')}`.toLowerCase();
@@ -3303,7 +3315,14 @@ function resolveAltCompareItem(item) {
       if (a.verdict !== b.verdict) return a.verdict === 'PASS' ? -1 : 1;
       return rankRisk(a) - rankRisk(b);
     });
-  if (sameCatCandidates.length) return sameCatCandidates[0];
+  if (sameCatCandidates.length) {
+    // Avoid pairing unrelated live small appliances (e.g. toaster vs humidifier) when 0 tokens match
+    if (isAutoLive && item.category === '소형가전·주방' && tokenHits(sameCatCandidates[0]) === 0) {
+      return null;
+    }
+    return sameCatCandidates[0];
+  }
+  if (isAutoLive) return null;
 
   const sameGroupCandidates = ITEMS_DB
     .filter((x) => x.id !== item.id && isNonFurnitureCategory(x.category) === isNonFurn && x.verdict === 'PASS')
@@ -3765,7 +3784,7 @@ function openDetailSheet(item) {
         </div>
         ${altCompareItem ? `
           <button type="button" id="sheet-alt-compare-btn" class="btn-alt-compare">
-            '${escapeHtml(altCompareItem.name)}'과 A vs B 비교 →
+            '${escapeHtml(altCompareItem.name)}'${josaGwawa(altCompareItem.name)} A vs B 비교 →
           </button>
         ` : ''}
         ${urls.hasCoupangAffiliate ? `<p class="ftc-affiliate-note">${escapeHtml(AFFILIATE_CONFIG.disclosureText)}</p>` : ''}
@@ -4008,7 +4027,7 @@ function inferCategoryFromQuery(lowerCompact) {
     { cat: '데스크테리어', rx: /모니터암|라이트바|스크린바|키보드|마우스|썬더볼트|허브|독|벤큐|어고트론|키크론|로지텍|칼디짓|충전기|gan|멀티포트|데스크매트/ },
     { cat: '집청소·세탁', rx: /과탄산|구연산|곰팡이|세탁세제|세제|매직블럭|돌돌이|스팀청소기|얼룩|청소|표백|물때|브리오신|키친클리너|사봉느와르/ },
     { cat: '구강·욕실케어', rx: /치약|칫솔|전동칫솔|오랄비|필립스|소닉케어|구강세정기|워터픽|불소|구강|가글|샤워기|필터|수건|타월|거치대/ },
-    { cat: '소형가전·주방', rx: /가습기|청정기|제습기|전기포트|주전자|프라이팬|도마|에어프라이어|서큘레이터|음식물|브리타|정수기|식기세척기|식세기/ },
+    { cat: '소형가전·주방', rx: /가습기|청정기|제습기|전기포트|전기주전자|모슈|주전자|프라이팬|도마|에어프라이|서큘레이터|음식물|브리타|정수기|식기세척기|식세기|토스터|발뮤다|오븐|에스프레소|드롱기|커피머신|네스프레소|일리|믹서|블렌더|전자렌|전자레인지|밥솥|쿠쿠|인덕션|하이라이트|와플/ },
     { cat: '책상·의자', rx: /책상|데스크|의자|체어|모니터|타공판|멀티탭|전선|좌식|스탠딩/ },
     { cat: '수납·행거', rx: /행거|옷장|드레스룸|서랍|선반|책장|수납|리빙박스|정리함|압축팩|건조대|옷걸이|캐비닛|트롤리/ },
     { cat: '소파·침대·매트', rx: /소파|카우치|빈백|스툴|오토만|침대|프레임|깔판|매트리스|토퍼|이불|베개|쿠션|러그|카페트|탄소매트|전기매트/ },
@@ -4575,7 +4594,7 @@ function renderCustomScanResult({ analyzedItem, engineLabel, urlStatusNote, rawI
     <div class="live-compare-cta-row">
       ${altCompareTarget ? `
         <button type="button" id="live-auto-compare-btn" class="btn-primary btn-full" style="font-size:13.5px;">
-          검증 추천 '${escapeHtml(altCompareTarget.name)}'과 A vs B 비교 →
+          검증 추천 '${escapeHtml(altCompareTarget.name)}'${josaGwawa(altCompareTarget.name)} A vs B 비교 →
         </button>
       ` : ''}
       <button type="button" id="live-pick-compare-btn" class="btn-secondary btn-full" style="font-size:13px;">
@@ -5426,7 +5445,13 @@ function renderCompareView() {
   `;
 
   document.getElementById('compare-pick-btn-a').addEventListener('click', () => {
-    comparePickerTarget = comparePickerTarget === 'A' ? null : 'A';
+    const alreadyOpen = comparePickerTarget === 'A';
+    if (alreadyOpen && !activeCompareA) {
+      const inp = document.getElementById('compare-search-input');
+      if (inp) inp.focus();
+      return;
+    }
+    comparePickerTarget = alreadyOpen ? null : 'A';
     compareSearchQuery = '';
     if (!activeCompareA && itemB && COMPARE_PICK_CATEGORIES.some((c) => c.id === itemB.category)) {
       compareSearchCat = itemB.category;
@@ -5436,7 +5461,13 @@ function renderCompareView() {
     renderCompareView();
   });
   document.getElementById('compare-pick-btn-b').addEventListener('click', () => {
-    comparePickerTarget = comparePickerTarget === 'B' ? null : 'B';
+    const alreadyOpen = comparePickerTarget === 'B';
+    if (alreadyOpen && !activeCompareB) {
+      const inp = document.getElementById('compare-search-input');
+      if (inp) inp.focus();
+      return;
+    }
+    comparePickerTarget = alreadyOpen ? null : 'B';
     compareSearchQuery = '';
     if (!activeCompareB && itemA && COMPARE_PICK_CATEGORIES.some((c) => c.id === itemA.category)) {
       compareSearchCat = itemA.category;
@@ -8750,6 +8781,6 @@ if ('serviceWorker' in navigator) {
       caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
     }
   } else {
-    navigator.serviceWorker.register('./sw.js?v=nope111').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=nope112').catch(() => {});
   }
 }
