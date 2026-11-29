@@ -22,12 +22,12 @@ import {
   getRoomBaseRescue,
   ALT_ITEM_MAP,
   RESCUE_PATCH_RULES
-} from './data/app-data.js?v=nope113';
-import { QUIZ_VISUAL_PHOTOS } from './data/quiz-visuals.js?v=nope113';
-import { AFFILIATE_CONFIG } from './data/affiliate-links.js?v=nope113';
-import { SUPABASE_CONFIG } from './data/supabase-config.js?v=nope113';
-import { ANALYTICS_CONFIG } from './data/analytics-config.js?v=nope113';
-import { BRAND_TRENDS } from './data/brand-trends.js?v=nope113';
+} from './data/app-data.js?v=nope114';
+import { QUIZ_VISUAL_PHOTOS } from './data/quiz-visuals.js?v=nope114';
+import { AFFILIATE_CONFIG } from './data/affiliate-links.js?v=nope114';
+import { SUPABASE_CONFIG } from './data/supabase-config.js?v=nope114';
+import { ANALYTICS_CONFIG } from './data/analytics-config.js?v=nope114';
+import { BRAND_TRENDS } from './data/brand-trends.js?v=nope114';
 
 const KAKAO_LOGO_SVG = `<svg class="share-brand-ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.85 5.31 4.63 6.72l-1.08 3.96a.45.45 0 0 0 .67.5l4.6-3.04c.38.04.78.06 1.18.06 5.52 0 10-3.58 10-8s-4.48-8-10-8Z"/></svg>`;
 const INSTA_LOGO_SVG = `<svg class="share-brand-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>`;
@@ -8705,6 +8705,56 @@ function initPwaInstallPrompt() {
   });
 }
 
+function initDesktopMobileViewMode() {
+  const toggleBtn = document.getElementById('topbar-view-toggle-btn');
+  const popoutBtn = document.getElementById('topbar-popout-app-btn');
+  const params = new URLSearchParams(location.search);
+  const viewParam = params.get('view');
+  if (viewParam === 'app') {
+    localStorage.setItem('nope_view_mode_v1', 'app');
+  } else if (viewParam === 'pc') {
+    localStorage.setItem('nope_view_mode_v1', 'pc');
+  }
+
+  const applyViewMode = (isApp) => {
+    document.body.classList.toggle('is-mobile-frame', isApp);
+    if (toggleBtn) {
+      toggleBtn.textContent = isApp ? 'PC 보기' : '앱 보기';
+      toggleBtn.setAttribute('aria-pressed', isApp ? 'true' : 'false');
+    }
+  };
+
+  const savedMode = localStorage.getItem('nope_view_mode_v1');
+  applyViewMode(savedMode === 'app');
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const nextIsApp = !document.body.classList.contains('is-mobile-frame');
+      localStorage.setItem('nope_view_mode_v1', nextIsApp ? 'app' : 'pc');
+      applyViewMode(nextIsApp);
+      trackEvent('view_mode_toggle', { mode: nextIsApp ? 'app' : 'pc' });
+      showToast(nextIsApp ? '모바일 어플 화면(390px)으로 전환했어요.' : '데스크톱 와이드 화면으로 전환했어요.');
+    });
+  }
+
+  if (popoutBtn) {
+    popoutBtn.addEventListener('click', () => {
+      const targetUrl = new URL(location.href);
+      targetUrl.searchParams.delete('view');
+      const win = window.open(
+        targetUrl.toString(),
+        'nopeMobileAppWindow',
+        'width=412,height=860,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes'
+      );
+      if (!win) {
+        showToast('브라우저 팝업 차단을 해제한 뒤 다시 눌러주세요.');
+        return;
+      }
+      trackEvent('view_mode_popout', { width: 412, height: 860 });
+    });
+  }
+}
+
 function initAppSplash() {
   const splash = document.getElementById('app-splash');
   if (!splash) return;
@@ -8720,6 +8770,7 @@ function initAppSplash() {
 }
 
 // ---------------- Boot ----------------
+initDesktopMobileViewMode();
 initAppSplash();
 initHomeRotationOffset();
 loadExcludedTraits();
@@ -8781,6 +8832,6 @@ if ('serviceWorker' in navigator) {
       caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
     }
   } else {
-    navigator.serviceWorker.register('./sw.js?v=nope113').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=nope114').catch(() => {});
   }
 }
