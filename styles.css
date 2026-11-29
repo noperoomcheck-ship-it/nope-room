@@ -5603,26 +5603,43 @@ input[type="range"] { width: 100%; accent-color: var(--ink); cursor: pointer; }
   }
   body.is-mobile-frame {
     background: #E2E8F0;
+    overflow: hidden;
   }
   body.is-mobile-frame .app-shell {
     max-width: 390px;
     width: 390px;
     margin: 18px auto;
-    min-height: calc(100vh - 36px);
+    height: min(844px, calc(100vh - 36px));
+    min-height: 0;
     border-radius: 28px;
     border: 6px solid #1E293B;
     box-shadow: 0 24px 64px rgba(17, 24, 39, 0.22);
-    padding-bottom: 92px;
+    padding-bottom: 0;
+    overflow-y: auto;
     overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
   }
   body.is-mobile-frame .topbar {
     border-radius: 22px 22px 0 0;
     padding: 12px 14px;
+    flex-shrink: 0;
+  }
+  body.is-mobile-frame .content {
+    order: 1;
+    flex: 1 0 auto;
+    padding-bottom: 24px;
   }
   body.is-mobile-frame .bottom-nav {
-    max-width: 378px;
-    bottom: 24px;
-    border-radius: 0 0 22px 22px;
+    order: 2;
+    position: sticky;
+    bottom: 0;
+    left: auto;
+    transform: none;
+    max-width: 100%;
+    flex-shrink: 0;
+    border-radius: 0 0 20px 20px;
+    z-index: 20;
   }
   body.is-mobile-frame .sheet-panel {
     max-width: 378px;
