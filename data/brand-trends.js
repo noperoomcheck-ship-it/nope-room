@@ -22,6 +22,58 @@ export const BRAND_WATCHLIST = [
 
 export const BRAND_TRENDS = [
   {
+    id: 'trend-20261214-kca-motiondesk',
+    date: '2026.12.14',
+    brand: 'DESKER',
+    matchBrand: 'DESKER|데스커|HANSSEM|한샘',
+    domain: '공간·가구',
+    safeDomain: '공간·가구',
+    safeAltCategory: '책상·의자',
+    searchKeyword: '데스커 모션데스크',
+    type: '이슈·주의',
+    title: '한국소비자원 모션데스크 비교시험(12.07): 데스커 알파 내구성 우수 · 한샘 조이A 높이 저장 누락 지적',
+    summary: '한국소비자원(2026.12.07) 전동 모션데스크 7종 비교시험에서 데스커 모션데스크 알파(69.5만 원)와 한샘 조이A(74.9만 원) 모두 1만 회 내구성·평균 52dB 소음·안전 기준을 통과했지만, 최고가인 한샘 조이A는 높이 저장(메모리) 기능이 빠져 구매 전 편의사양 확인이 필요합니다.'
+  },
+  {
+    id: 'trend-20261214-caldigit-ts5',
+    date: '2026.12.14',
+    brand: 'CalDigit',
+    matchBrand: 'CalDigit|칼디짓',
+    domain: '데스크테리어',
+    safeDomain: '데스크테리어',
+    safeAltCategory: '데스크테리어',
+    searchKeyword: '칼디짓 TS5',
+    type: '이슈·주의',
+    title: '칼디짓 TS5 · TS5 Plus · Element 5 썬더볼트 5 독 최신 펌웨어(v71.1) 업데이트 안내',
+    summary: '국내 애플스토어 등에서 판매 중인 칼디짓 썬더볼트 5 독(TS5·TS5 Plus·Element 5) 사용자는 간헐적 연결 끊김을 개선하는 최신 펌웨어 v71.1 적용 여부를 macOS 시스템 리포트 또는 윈도우 업데이터로 확인하는 것이 좋습니다.'
+  },
+  {
+    id: 'trend-20261214-xiaomi-air6',
+    date: '2026.12.14',
+    brand: 'XIAOMI',
+    matchBrand: 'XIAOMI|샤오미',
+    domain: '소형가전·주방',
+    safeDomain: '소형가전·주방',
+    safeAltCategory: '소형가전·주방',
+    searchKeyword: '샤오미 공기청정기 6',
+    type: '신제품',
+    title: '샤오미코리아 미지아 스마트 공기청정기 6 · H50 로봇청소기 국내 정식 라인업 확장',
+    summary: '샤오미코리아가 2026년 하반기 미지아 스마트 공기청정기 6(PCADR 443㎥/h · 약 15평형)과 6 플러스, 자동 먼지비움·물걸레 열풍건조를 지원하는 로봇청소기 H50 시리즈를 국내 정식 출시해 기존 4세대·구형 모델과 스펙 비교가 필요합니다.'
+  },
+  {
+    id: 'trend-20261214-3m-tl1302z',
+    date: '2026.12.14',
+    brand: '3M',
+    matchBrand: '3M|쓰리엠|스카치',
+    domain: '생활·수납',
+    safeDomain: '집청소·세탁',
+    safeAltCategory: '데스크테리어',
+    searchKeyword: '3M 스카치 코팅기',
+    type: '이슈·주의',
+    title: '3M 스카치 열전사 코팅기(TL1302Z) 아마존 직구분 과열·화재 우려 미국 CPSC 자발적 리콜',
+    summary: '2026년 10월 미국 CPSC와 3M은 아마존 판매용 스카치 열전사 코팅기(모델 TL1302Z, 약 5만 3천여 대)의 과열·연기·화재 보고로 자발적 리콜을 발표했습니다. 해외직구 보유자는 기기 하단 모델명 확인 후 즉시 사용을 중단해야 합니다.'
+  },
+  {
     id: 'trend-20261128-xiaomi-recall',
     date: '2026.11.28',
     brand: 'XIAOMI',
