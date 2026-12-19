@@ -22,6 +22,58 @@ export const BRAND_WATCHLIST = [
 
 export const BRAND_TRENDS = [
   {
+    id: 'trend-20261220-ikea-vardefull',
+    date: '2026.12.20',
+    brand: 'IKEA',
+    matchBrand: 'IKEA|이케아',
+    domain: '소형가전·주방',
+    safeDomain: '소형가전·주방',
+    safeAltCategory: '식탁·주방·생활',
+    searchKeyword: '이케아 마늘 압착기',
+    type: '이슈·주의',
+    title: '이케아 365+ 베르데풀(VÄRDEFULL) 마늘 압착기 금속 조각 탈락 자발적 리콜',
+    summary: '블랙 색상 마늘 압착기(제품번호 305.781.89 · 201.521.58 등) 중 손잡이 상단 제조일자 스탬프 2411~2522에 해당하는 제품은 사용 중 작은 금속 파편이 떨어져 나올 위험이 있어 즉시 사용을 중단하고 영수증 없이 매장에서 전액 환불받아야 합니다.'
+  },
+  {
+    id: 'trend-20261220-gsk-sensodyne',
+    date: '2026.12.20',
+    brand: 'GSK',
+    matchBrand: 'GSK|헤일리온|센소다인',
+    domain: '구강·욕실케어',
+    safeDomain: '구강·욕실케어',
+    safeAltCategory: '구강·욕실케어',
+    searchKeyword: '센소다인 센서티비티 앤 검케어',
+    type: '신제품',
+    title: 'GSK(헤일리온) 센소다인 센서티비티 앤 검케어 · 멀티케어 엑스 국내 라인업 확장',
+    summary: '시린이 완화와 잇몸 관리를 한 번에 겨냥한 플루오르화석(Stannous Fluoride) 적용 듀얼 케어 신제품(센서티비티 앤 검케어)과 리뉴얼 라인업이 국내 출시돼 기존 일반 시린이 치약과 유효 성분·불소 함량 구분이 필요합니다.'
+  },
+  {
+    id: 'trend-20261220-dodot-quattro-air',
+    date: '2026.12.20',
+    brand: 'DODOT',
+    matchBrand: 'DODOT|두닷',
+    domain: '공간·가구',
+    safeDomain: '공간·가구',
+    safeAltCategory: '수납·행거',
+    searchKeyword: '두닷 콰트로 에어 쉘빙',
+    type: '신제품',
+    title: '두닷(DODOT) 콰트로 에어 쉘빙 시스템 · 라운드 데스크 확장 라인업 주목',
+    summary: '600·800mm 모듈 선반과 라운드 모서리를 적용한 콰트로 에어 시리즈가 홈오피스 수납 수요를 넓히고 있지만, 5단 이상 대형 유닛의 2인 조립 필요성과 데스크 하부 프레임·모니터암 간섭 실측을 함께 확인해야 합니다.'
+  },
+  {
+    id: 'trend-20261220-benq-firmware',
+    date: '2026.12.20',
+    brand: 'BenQ',
+    matchBrand: 'BenQ|벤큐',
+    domain: '데스크테리어',
+    safeDomain: '데스크테리어',
+    safeAltCategory: '데스크테리어',
+    searchKeyword: '벤큐 모니터 펌웨어',
+    type: '이슈·주의',
+    title: '벤큐 모니터 EX321UX(V9) · PD3226G · RD240Q USB-C/KVM 안정화 펌웨어 안내',
+    summary: '벤큐 주요 작업용·게이밍 모니터에서 전원 재시작 후 USB 기기 절전 해제 오류나 핫키 퍽(Hotkey Puck) 동작을 개선하는 최신 펌웨어가 순차 배포 중이므로, USB-C 허브·KVM 연결 사용자는 공식 지원 페이지 업데이트 확인이 권장됩니다.'
+  },
+  {
     id: 'trend-20261214-kca-motiondesk',
     date: '2026.12.14',
     brand: 'DESKER',
@@ -124,57 +176,5 @@ export const BRAND_TRENDS = [
     type: '이슈·주의',
     title: '가열식 가습기 화상 이슈 속 26년형 X50V 스텐 가습기 안전성 주목',
     summary: '최근 가열식 가습기 고온 화상 사고가 이슈화되면서 내솥 통스텐 분리 세척과 저온 가열·안전 설계를 강조한 케어팟 X50V(26년형) 등 스텐 수조 가습기 비교 수요가 늘고 있습니다.'
-  },
-  {
-    id: 'trend-20261128-keychron',
-    date: '2026.11.28',
-    brand: 'Keychron',
-    matchBrand: 'Keychron|키크론',
-    domain: '데스크테리어',
-    safeDomain: '데스크테리어',
-    safeAltCategory: '데스크테리어',
-    searchKeyword: '키크론 키보드',
-    type: '신제품',
-    title: '키크론 ZMK 무선 8K Q Ultra 및 자석축(HE) 라인업 확장',
-    summary: '무선 환경에서 전력 효율과 8K 폴링레이트를 동시에 잡은 ZMK 펌웨어 기반 Q Ultra(Q1/Q3/Q6) 시리즈와 자석축 스위치 라인업이 공개돼 데스크·게이밍 겸용 선택지가 넓어졌습니다.'
-  },
-  {
-    id: 'trend-20261128-benq',
-    date: '2026.11.28',
-    brand: 'BenQ',
-    matchBrand: 'BenQ|벤큐',
-    domain: '데스크테리어',
-    safeDomain: '데스크테리어',
-    safeAltCategory: '데스크테리어',
-    searchKeyword: '벤큐',
-    type: '신제품',
-    title: '맥 전용 MA 시리즈(MA270S·MA320UG) · 개발자용 RD/디자이너용 PD 확장',
-    summary: '맥북 색감 동기화를 지원하는 실버톤 MA 시리즈와 코딩·야간 작업에 특화된 RD270Q 등 작업 환경별 맞춤 모니터 출시가 이어지고 있습니다.'
-  },
-  {
-    id: 'trend-20261128-logitech',
-    date: '2026.11.28',
-    brand: 'Logitech',
-    matchBrand: 'Logitech|로지텍',
-    domain: '데스크테리어',
-    safeDomain: '데스크테리어',
-    safeAltCategory: '데스크테리어',
-    searchKeyword: '로지텍',
-    type: '신제품',
-    title: '로지텍 G PRO 차세대(X2 RAPID 자석축 · X3 SUPERSTRIKE) 공개',
-    summary: '기존 MX Master 생산성 라인과 별개로 홀 효과(Hall Effect) 자석축 키보드와 초경량 마우스·헤드셋 신제품이 발표됐습니다.'
-  },
-  {
-    id: 'trend-20261128-ikea-safety',
-    date: '2026.11.28',
-    brand: 'IKEA',
-    matchBrand: 'IKEA|이케아',
-    domain: '공간·가구',
-    safeDomain: '공간·가구',
-    safeAltCategory: '수납·행거',
-    searchKeyword: '이케아',
-    type: '이슈·주의',
-    title: '이케아 과거 리콜(서랍장 전도·오드게르 의자·일부 충전기) 상시 체크 안내',
-    summary: '중고 거래나 기존 자취방 보유 가구 중 앵커 미고정 서랍장, 일부 리콜 대상 충전기·회전의자 모델은 이케아 공식 리콜 공지에서 모델번호 대조가 필요합니다.'
   }
 ];
