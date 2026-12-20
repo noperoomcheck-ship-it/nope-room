@@ -22,6 +22,58 @@ export const BRAND_WATCHLIST = [
 
 export const BRAND_TRENDS = [
   {
+    id: 'trend-20261221-logitech-mxmaster4',
+    date: '2026.12.21',
+    brand: 'Logitech',
+    matchBrand: 'Logitech|로지텍',
+    domain: '데스크테리어',
+    safeDomain: '데스크테리어',
+    safeAltCategory: '데스크테리어',
+    searchKeyword: '로지텍 MX Master 4',
+    type: '이슈·주의',
+    title: '로지텍 MX Master 4 라인업 확장 및 Logi Options+ 절전 해제 연결·드래그 오류 점검',
+    summary: '햅틱 피드백과 액션 링이 적용된 MX Master 4와 스페셜 에디션이 국내 유통 중이나, Logi Options+ 절전 해제 후 연결 끊김·드래그 풀림·블루투스 페어링 오류가 보고된 환경에서는 앱 최신 패치와 Logi Bolt 수신기 포트 재설정이 필요합니다.'
+  },
+  {
+    id: 'trend-20261221-muji-bamboostool',
+    date: '2026.12.21',
+    brand: 'MUJI',
+    matchBrand: 'MUJI|무인양품',
+    domain: '공간·가구',
+    safeDomain: '공간·가구',
+    safeAltCategory: '책상·의자',
+    searchKeyword: '무인양품 대나무 폴딩 스툴',
+    type: '이슈·주의',
+    title: '무인양품(MUJI) 대나무 폴딩 스툴 · S형 금속 부속 강도 부족 자발적 리콜 재확인',
+    summary: '국가기술표준원 제품안전정보센터에 자발적 리콜(2025.02.21 공표)로 등록된 무인양품 대나무 폴딩 스툴(품번 4550344172223·4550583497897 등)은 금속 고정 부속 결함으로 사용 중 다리가 접힐 위험이 있어 보유·중고 구매 시 즉시 사용을 멈추고 환불을 확인해야 합니다.'
+  },
+  {
+    id: 'trend-20261221-marvis-counterfeit',
+    date: '2026.12.21',
+    brand: 'MARVIS',
+    matchBrand: 'MARVIS|마비스',
+    domain: '구강·욕실케어',
+    safeDomain: '구강·욕실케어',
+    safeAltCategory: '구강·욕실케어',
+    searchKeyword: '마비스 치약 정품',
+    type: '이슈·주의',
+    title: '마비스(MARVIS) 치약 오픈마켓 위조(가품) 단속 속 비공식 저가 직구 주의',
+    summary: '특허청·식약처 단속에서 마비스 자스민 민트 등 해외 수입 치약 위조품이 적발되고 마비스코리아가 AI 위조품 모니터링을 강화함에 따라, 지나치게 저렴한 비공식 직구·오픈마켓 판매분은 성분 안전성이 불확실해 공식 수입원 확인이 필수입니다.'
+  },
+  {
+    id: 'trend-20261221-karcher-oc-lineup',
+    date: '2026.12.21',
+    brand: 'KARCHER',
+    matchBrand: 'KARCHER|카처',
+    domain: '집청소·세탁',
+    safeDomain: '집청소·세탁',
+    safeAltCategory: '집청소·세탁',
+    searchKeyword: '카처 OC 3 Foldable',
+    type: '신제품',
+    title: '카처(KÄRCHER) 무선 휴대용 세척기 OC 3 Foldable · OC Handy Compact 활용 확대',
+    summary: '접이식 8L 물탱크·USB-C 충전을 적용한 OC 3 Foldable과 페트병 직결형 OC Handy Compact가 베란다·아웃도어 청소용으로 주목받고 있으나, 고압이 아닌 저압 세척기이므로 찌든 때 용도 구분과 정식 KC 인증 정품 여부 확인이 필요합니다.'
+  },
+  {
     id: 'trend-20261220-ikea-vardefull',
     date: '2026.12.20',
     brand: 'IKEA',
@@ -124,57 +176,5 @@ export const BRAND_TRENDS = [
     type: '이슈·주의',
     title: '3M 스카치 열전사 코팅기(TL1302Z) 아마존 직구분 과열·화재 우려 미국 CPSC 자발적 리콜',
     summary: '2026년 10월 미국 CPSC와 3M은 아마존 판매용 스카치 열전사 코팅기(모델 TL1302Z, 약 5만 3천여 대)의 과열·연기·화재 보고로 자발적 리콜을 발표했습니다. 해외직구 보유자는 기기 하단 모델명 확인 후 즉시 사용을 중단해야 합니다.'
-  },
-  {
-    id: 'trend-20261128-xiaomi-recall',
-    date: '2026.11.28',
-    brand: 'XIAOMI',
-    matchBrand: 'XIAOMI|샤오미',
-    domain: '소형가전·주방',
-    safeDomain: '소형가전·주방',
-    safeAltCategory: '소형가전·주방',
-    searchKeyword: '샤오미',
-    type: '이슈·주의',
-    title: '샤오미 일부 보조배터리(PB2030MI) 자발적 리콜 및 유통 기기 모델명 확인 안내',
-    summary: '33W 20000mAh 보조배터리(PB2030MI) 등 과열 우려가 보고된 일부 배터리·소형기기 자발적 리콜 공지가 있어, 기존 보유 제품이나 직구·중고 구매 전 제품 하단 모델명 대조가 필요합니다.'
-  },
-  {
-    id: 'trend-20261128-muji-notice',
-    date: '2026.11.28',
-    brand: 'MUJI',
-    matchBrand: 'MUJI|무인양품',
-    domain: '생활·수납',
-    safeDomain: '집청소·세탁',
-    safeAltCategory: '수납·행거',
-    searchKeyword: '무인양품',
-    type: '이슈·주의',
-    title: '무인양품 글로벌 시스템 점검 및 공식몰 공지·정품 유통 확인 권장',
-    summary: '본사 물류·온라인 시스템 보안 점검 이슈 이후 공식 앱·스토어 공지사항과 정식 수입 제품 여부를 확인하고, 사칭 링크·비공식 리셀 주의를 당부하고 있습니다.'
-  },
-  {
-    id: 'trend-20261128-hanssem-qc',
-    date: '2026.11.28',
-    brand: 'HANSSEM',
-    matchBrand: 'HANSSEM|한샘',
-    domain: '공간·가구',
-    safeDomain: '공간·가구',
-    safeAltCategory: '수납·행거',
-    searchKeyword: '한샘',
-    type: '이슈·주의',
-    title: '보급형 시트지·랩핑 가구 필름 박리 및 친환경 등급(E0) 스펙 점검 체크',
-    summary: '과거 한샘 주방 랩핑 도어 무상 교체 사례처럼 저가 PVC 필름·MDF 가구는 습기·열기에 따른 들뜸과 포름알데히드 방출 등급(E0 이상) 및 모서리 엣지 마감 확인이 중요합니다.'
-  },
-  {
-    id: 'trend-20261128-carepod',
-    date: '2026.11.28',
-    brand: 'CAREPOD',
-    matchBrand: 'CAREPOD|케어팟',
-    domain: '주방·소형가전',
-    safeDomain: '소형가전·주방',
-    safeAltCategory: '소형가전·주방',
-    searchKeyword: '케어팟 가습기',
-    type: '이슈·주의',
-    title: '가열식 가습기 화상 이슈 속 26년형 X50V 스텐 가습기 안전성 주목',
-    summary: '최근 가열식 가습기 고온 화상 사고가 이슈화되면서 내솥 통스텐 분리 세척과 저온 가열·안전 설계를 강조한 케어팟 X50V(26년형) 등 스텐 수조 가습기 비교 수요가 늘고 있습니다.'
   }
 ];
