@@ -22,6 +22,58 @@ export const BRAND_WATCHLIST = [
 
 export const BRAND_TRENDS = [
   {
+    id: 'trend-20261224-keychron-ultra-firmware',
+    date: '2026.12.24',
+    brand: 'Keychron',
+    matchBrand: 'Keychron|키크론',
+    domain: '데스크테리어',
+    safeDomain: '데스크테리어',
+    safeAltCategory: '데스크테리어',
+    searchKeyword: '키크론 Q Ultra',
+    type: '이슈·주의',
+    title: '키크론(Keychron) Q·V Ultra 8K ZMK 시리즈 확장 및 Launcher 펌웨어 오적용 주의',
+    summary: '키크론이 8,000Hz 폴링레이트와 ZMK 기반 Q Ultra·V Ultra 라인업을 넓힌 가운데, 공식 지원 안내상 정상 작동 기기에 임의로 다른 배열이나 세대 펌웨어를 올리면 먹통 오류가 생길 수 있어 정확한 기판 버전 확인과 업데이트 후 초기화가 필수입니다.'
+  },
+  {
+    id: 'trend-20261224-ergotron-trace-mount',
+    date: '2026.12.24',
+    brand: 'Ergotron',
+    matchBrand: 'Ergotron|어고트론|에르고트론',
+    domain: '데스크테리어',
+    safeDomain: '데스크테리어',
+    safeAltCategory: '데스크테리어',
+    searchKeyword: '어고트론 TRACE 모니터암',
+    type: '신제품',
+    title: '어고트론(Ergotron) TRACE 모니터 마운트 · NX 라인업 유통 확대 및 최소 하중 체크',
+    summary: '직관적인 선형 이동과 15년 보증을 앞세운 어고트론 TRACE(최대 38인치·2.9~9.8kg 지원)와 실속형 NX 모니터암이 국내 작업 환경에 확대 유통 중이나, TRACE는 최소 하중 2.9kg 미달 모니터 붕뜸과 앞당김 시 시야 거리 축소를 먼저 확인해야 합니다.'
+  },
+  {
+    id: 'trend-20261224-desker-desk2-alpha2',
+    date: '2026.12.24',
+    brand: 'DESKER',
+    matchBrand: 'DESKER|데스커',
+    domain: '공간·가구',
+    safeDomain: '공간·가구',
+    safeAltCategory: '책상·의자',
+    searchKeyword: '데스커 컴퓨터데스크 2.0',
+    type: '신제품',
+    title: '데스커(DESKER) 컴퓨터데스크 2.0 일체형 상판 · 모션데스크 알파 2.0 배선홀 개선 리뉴얼',
+    summary: '데스커가 컴퓨터데스크 2.0에 분할선 없는 일체형 상판과 깊이 800mm 옵션을 적용하고, 모션데스크 알파 2.0에는 2중 충돌 방지·배선 트레이 중앙 홀을 더해 모니터암 설치 간섭을 줄였으므로 구형 재고와 2.0 리뉴얼 사양 구분이 필요합니다.'
+  },
+  {
+    id: 'trend-20261224-curaprox-notice-2026',
+    date: '2026.12.24',
+    brand: 'CURAPROX',
+    matchBrand: 'CURAPROX|큐라프로스|큐라프록스',
+    domain: '구강·욕실케어',
+    safeDomain: '구강·욕실케어',
+    safeAltCategory: '구강·욕실케어',
+    searchKeyword: '큐라프로스 하이드로소닉 프로',
+    type: '이슈·주의',
+    title: '큐라프로스(큐라덴코리아) 2027 소비자가격 변동 공지 및 2026 에디션·DF820 단종 안내',
+    summary: '큐라덴코리아가 2026년 12월 2027년도 대비 소비자가격 변동을 공지하고 DF820 치실 단종 및 CS 12460 벨벳·CS 5460 리사이클드 2026 에디션과 하이드로소닉 프로 공식 3년 보증 유통을 전개 중이므로 구매 전 공식 단가와 정품 보증 확인이 필요합니다.'
+  },
+  {
     id: 'trend-20261221-logitech-mxmaster4',
     date: '2026.12.21',
     brand: 'Logitech',
@@ -124,57 +176,5 @@ export const BRAND_TRENDS = [
     type: '이슈·주의',
     title: '벤큐 모니터 EX321UX(V9) · PD3226G · RD240Q USB-C/KVM 안정화 펌웨어 안내',
     summary: '벤큐 주요 작업용·게이밍 모니터에서 전원 재시작 후 USB 기기 절전 해제 오류나 핫키 퍽(Hotkey Puck) 동작을 개선하는 최신 펌웨어가 순차 배포 중이므로, USB-C 허브·KVM 연결 사용자는 공식 지원 페이지 업데이트 확인이 권장됩니다.'
-  },
-  {
-    id: 'trend-20261214-kca-motiondesk',
-    date: '2026.12.14',
-    brand: 'DESKER',
-    matchBrand: 'DESKER|데스커|HANSSEM|한샘',
-    domain: '공간·가구',
-    safeDomain: '공간·가구',
-    safeAltCategory: '책상·의자',
-    searchKeyword: '데스커 모션데스크',
-    type: '이슈·주의',
-    title: '한국소비자원 모션데스크 비교시험(12.07): 데스커 알파 내구성 우수 · 한샘 조이A 높이 저장 누락 지적',
-    summary: '한국소비자원(2026.12.07) 전동 모션데스크 7종 비교시험에서 데스커 모션데스크 알파(69.5만 원)와 한샘 조이A(74.9만 원) 모두 1만 회 내구성·평균 52dB 소음·안전 기준을 통과했지만, 최고가인 한샘 조이A는 높이 저장(메모리) 기능이 빠져 구매 전 편의사양 확인이 필요합니다.'
-  },
-  {
-    id: 'trend-20261214-caldigit-ts5',
-    date: '2026.12.14',
-    brand: 'CalDigit',
-    matchBrand: 'CalDigit|칼디짓',
-    domain: '데스크테리어',
-    safeDomain: '데스크테리어',
-    safeAltCategory: '데스크테리어',
-    searchKeyword: '칼디짓 TS5',
-    type: '이슈·주의',
-    title: '칼디짓 TS5 · TS5 Plus · Element 5 썬더볼트 5 독 최신 펌웨어(v71.1) 업데이트 안내',
-    summary: '국내 애플스토어 등에서 판매 중인 칼디짓 썬더볼트 5 독(TS5·TS5 Plus·Element 5) 사용자는 간헐적 연결 끊김을 개선하는 최신 펌웨어 v71.1 적용 여부를 macOS 시스템 리포트 또는 윈도우 업데이터로 확인하는 것이 좋습니다.'
-  },
-  {
-    id: 'trend-20261214-xiaomi-air6',
-    date: '2026.12.14',
-    brand: 'XIAOMI',
-    matchBrand: 'XIAOMI|샤오미',
-    domain: '소형가전·주방',
-    safeDomain: '소형가전·주방',
-    safeAltCategory: '소형가전·주방',
-    searchKeyword: '샤오미 공기청정기 6',
-    type: '신제품',
-    title: '샤오미코리아 미지아 스마트 공기청정기 6 · H50 로봇청소기 국내 정식 라인업 확장',
-    summary: '샤오미코리아가 2026년 하반기 미지아 스마트 공기청정기 6(PCADR 443㎥/h · 약 15평형)과 6 플러스, 자동 먼지비움·물걸레 열풍건조를 지원하는 로봇청소기 H50 시리즈를 국내 정식 출시해 기존 4세대·구형 모델과 스펙 비교가 필요합니다.'
-  },
-  {
-    id: 'trend-20261214-3m-tl1302z',
-    date: '2026.12.14',
-    brand: '3M',
-    matchBrand: '3M|쓰리엠|스카치',
-    domain: '생활·수납',
-    safeDomain: '집청소·세탁',
-    safeAltCategory: '데스크테리어',
-    searchKeyword: '3M 스카치 코팅기',
-    type: '이슈·주의',
-    title: '3M 스카치 열전사 코팅기(TL1302Z) 아마존 직구분 과열·화재 우려 미국 CPSC 자발적 리콜',
-    summary: '2026년 10월 미국 CPSC와 3M은 아마존 판매용 스카치 열전사 코팅기(모델 TL1302Z, 약 5만 3천여 대)의 과열·연기·화재 보고로 자발적 리콜을 발표했습니다. 해외직구 보유자는 기기 하단 모델명 확인 후 즉시 사용을 중단해야 합니다.'
   }
 ];
