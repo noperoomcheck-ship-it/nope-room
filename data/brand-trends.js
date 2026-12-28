@@ -22,6 +22,58 @@ export const BRAND_WATCHLIST = [
 
 export const BRAND_TRENDS = [
   {
+    id: 'trend-20261229-xiaomi-filter-mit',
+    date: '2026.12.29',
+    brand: 'XIAOMI',
+    matchBrand: 'XIAOMI|샤오미',
+    domain: '소형가전·주방',
+    safeDomain: '소형가전·주방',
+    safeAltCategory: '소형가전·주방',
+    searchKeyword: '샤오미 미에어 정품 필터',
+    type: '이슈·주의',
+    title: '샤오미(XIAOMI) 미에어 비정품 호환필터 2종 MIT 검출 판매중단·환불 및 정품 확인',
+    summary: '한국소비자원 안전성 조사에서 시중 유통 샤오미 미에어용 비정품 호환필터 2종(아이텍 TSI 그레이 프리미엄·세진아쿠아 세진 그레이필터)에 사용금지 물질인 MIT가 검출돼 판매 중단 및 무상 교환·환불이 진행 중이므로 교체 필터 구매 시 정품 여부 확인이 필수입니다.'
+  },
+  {
+    id: 'trend-20261229-karcher-sc1-multi',
+    date: '2026.12.29',
+    brand: 'KARCHER',
+    matchBrand: 'KARCHER|카처',
+    domain: '집청소·세탁',
+    safeDomain: '집청소·세탁',
+    safeAltCategory: '집청소·세탁',
+    searchKeyword: '카처 SC 1 멀티 앤 업',
+    type: '신제품',
+    title: '카처(KÄRCHER) 4-in-1 스팀청소기 SC 1 Multi & Up 국내 전개 및 마루 코팅 주의',
+    summary: '30초 예열과 핸디·바닥 밀대 겸용 셀프 스탠딩을 갖춘 SC 1 Multi & Up이 코스트코와 공식몰에 출시됐으나, 200ml 분리형 물통 용량 한계와 고온 스팀에 약한 원목·코팅 마루 변형 여부를 먼저 확인해야 합니다.'
+  },
+  {
+    id: 'trend-20261229-carepod-x55v-iot',
+    date: '2026.12.29',
+    brand: 'CAREPOD',
+    matchBrand: 'CAREPOD|케어팟',
+    domain: '소형가전·주방',
+    safeDomain: '소형가전·주방',
+    safeAltCategory: '소형가전·주방',
+    searchKeyword: '케어팟 큐브 프로 X55V',
+    type: '신제품',
+    title: '케어팟(CAREPOD) 26년형 저온가열 큐브 프로 X55V(스마트 IoT) · 가습청정기 라인업 확대',
+    summary: '4.2L 포스코 304 스텐 수조와 약 40℃ 저온가열·70℃대 자동 살균에 스마트폰 앱 원격 제어를 더한 큐브 프로 X55V와 가습청정기 세트가 전개 중이며, 본체 숫자 습도 표시 부재와 저수위 잔수 차단 구조를 함께 살펴봐야 합니다.'
+  },
+  {
+    id: 'trend-20261229-ikea-ps2026-recall',
+    date: '2026.12.29',
+    brand: 'IKEA',
+    matchBrand: 'IKEA|이케아',
+    domain: '공간·가구',
+    safeDomain: '공간·가구',
+    safeAltCategory: '식탁·주방·생활',
+    searchKeyword: '이케아 리스테르뷔 커피테이블',
+    type: '신제품',
+    title: '이케아(IKEA) PS 2026 43종 · STOCKHOLM 2025 전개 및 충전기·보조배터리 리콜 상시 확인',
+    summary: '이케아가 기능에 움직임을 더한 PS 2026 컬렉션(43종)과 천연 원목·라탄 소재의 STOCKHOLM 2025를 국내 전개 중인 가운데, 기존 바름프론트 보조배터리·오스크스토름 40W USB 충전기(20461199) 등 자발적 리콜 품목 보유 여부도 함께 점검해야 합니다.'
+  },
+  {
     id: 'trend-20261224-keychron-ultra-firmware',
     date: '2026.12.24',
     brand: 'Keychron',
@@ -124,57 +176,5 @@ export const BRAND_TRENDS = [
     type: '신제품',
     title: '카처(KÄRCHER) 무선 휴대용 세척기 OC 3 Foldable · OC Handy Compact 활용 확대',
     summary: '접이식 8L 물탱크·USB-C 충전을 적용한 OC 3 Foldable과 페트병 직결형 OC Handy Compact가 베란다·아웃도어 청소용으로 주목받고 있으나, 고압이 아닌 저압 세척기이므로 찌든 때 용도 구분과 정식 KC 인증 정품 여부 확인이 필요합니다.'
-  },
-  {
-    id: 'trend-20261220-ikea-vardefull',
-    date: '2026.12.20',
-    brand: 'IKEA',
-    matchBrand: 'IKEA|이케아',
-    domain: '소형가전·주방',
-    safeDomain: '소형가전·주방',
-    safeAltCategory: '식탁·주방·생활',
-    searchKeyword: '이케아 마늘 압착기',
-    type: '이슈·주의',
-    title: '이케아 365+ 베르데풀(VÄRDEFULL) 마늘 압착기 금속 조각 탈락 자발적 리콜',
-    summary: '블랙 색상 마늘 압착기(제품번호 305.781.89 · 201.521.58 등) 중 손잡이 상단 제조일자 스탬프 2411~2522에 해당하는 제품은 사용 중 작은 금속 파편이 떨어져 나올 위험이 있어 즉시 사용을 중단하고 영수증 없이 매장에서 전액 환불받아야 합니다.'
-  },
-  {
-    id: 'trend-20261220-gsk-sensodyne',
-    date: '2026.12.20',
-    brand: 'GSK',
-    matchBrand: 'GSK|헤일리온|센소다인',
-    domain: '구강·욕실케어',
-    safeDomain: '구강·욕실케어',
-    safeAltCategory: '구강·욕실케어',
-    searchKeyword: '센소다인 센서티비티 앤 검케어',
-    type: '신제품',
-    title: 'GSK(헤일리온) 센소다인 센서티비티 앤 검케어 · 멀티케어 엑스 국내 라인업 확장',
-    summary: '시린이 완화와 잇몸 관리를 한 번에 겨냥한 플루오르화석(Stannous Fluoride) 적용 듀얼 케어 신제품(센서티비티 앤 검케어)과 리뉴얼 라인업이 국내 출시돼 기존 일반 시린이 치약과 유효 성분·불소 함량 구분이 필요합니다.'
-  },
-  {
-    id: 'trend-20261220-dodot-quattro-air',
-    date: '2026.12.20',
-    brand: 'DODOT',
-    matchBrand: 'DODOT|두닷',
-    domain: '공간·가구',
-    safeDomain: '공간·가구',
-    safeAltCategory: '수납·행거',
-    searchKeyword: '두닷 콰트로 에어 쉘빙',
-    type: '신제품',
-    title: '두닷(DODOT) 콰트로 에어 쉘빙 시스템 · 라운드 데스크 확장 라인업 주목',
-    summary: '600·800mm 모듈 선반과 라운드 모서리를 적용한 콰트로 에어 시리즈가 홈오피스 수납 수요를 넓히고 있지만, 5단 이상 대형 유닛의 2인 조립 필요성과 데스크 하부 프레임·모니터암 간섭 실측을 함께 확인해야 합니다.'
-  },
-  {
-    id: 'trend-20261220-benq-firmware',
-    date: '2026.12.20',
-    brand: 'BenQ',
-    matchBrand: 'BenQ|벤큐',
-    domain: '데스크테리어',
-    safeDomain: '데스크테리어',
-    safeAltCategory: '데스크테리어',
-    searchKeyword: '벤큐 모니터 펌웨어',
-    type: '이슈·주의',
-    title: '벤큐 모니터 EX321UX(V9) · PD3226G · RD240Q USB-C/KVM 안정화 펌웨어 안내',
-    summary: '벤큐 주요 작업용·게이밍 모니터에서 전원 재시작 후 USB 기기 절전 해제 오류나 핫키 퍽(Hotkey Puck) 동작을 개선하는 최신 펌웨어가 순차 배포 중이므로, USB-C 허브·KVM 연결 사용자는 공식 지원 페이지 업데이트 확인이 권장됩니다.'
   }
 ];

@@ -1,12 +1,12 @@
-// NOPE! v9 — 320종 실상품 DB 연결 + 30문항 정밀 분기 + 14개 공간 처방 타입
-import { ITEMS_DB } from './products-db.js?v=nope122';
+// NOPE! v9 — 326종 실상품 DB 연결 + 30문항 정밀 분기 + 14개 공간 처방 타입
+import { ITEMS_DB } from './products-db.js?v=nope123';
 import {
   STYLE_MOODS,
   ROOM_TONES,
   TARGET_CATEGORIES,
   ROOM_BASE_OPTIONS,
   getRoomBaseRescue
-} from './mood-palettes.js?v=nope122';
+} from './mood-palettes.js?v=nope123';
 export {
   ITEMS_DB,
   STYLE_MOODS,
