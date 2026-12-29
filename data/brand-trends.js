@@ -22,6 +22,58 @@ export const BRAND_WATCHLIST = [
 
 export const BRAND_TRENDS = [
   {
+    id: 'trend-20261230-benq-screenbar-halo2',
+    date: '2026.12.30',
+    brand: 'BenQ',
+    matchBrand: 'BenQ|벤큐',
+    domain: '데스크테리어',
+    safeDomain: '데스크테리어',
+    safeAltCategory: '데스크테리어',
+    searchKeyword: '벤큐 스크린바 헤일로 2',
+    type: '신제품',
+    title: '벤큐(BenQ) 스크린바 헤일로 2 · 숫자 터치 무선 다이얼 및 커브드 호환 강화 출시',
+    summary: '전면 비대칭 배광과 후면 간접등을 함께 갖춘 스크린바 헤일로 2가 최저 밝기를 약 64% 낮추고 숫자형 터치 무선 다이얼로 출시됐으나, 1000R~1500R 심한 커브드 모니터 곡률 및 두께(0.43~6cm) 호환과 높은 가격대를 먼저 살펴야 합니다.'
+  },
+  {
+    id: 'trend-20261230-gsk-parodontax-repair',
+    date: '2026.12.30',
+    brand: 'GSK',
+    matchBrand: 'GSK|파로돈탁스|센소다인',
+    domain: '구강·욕실케어',
+    safeDomain: '구강·욕실케어',
+    safeAltCategory: '구강·욕실케어',
+    searchKeyword: '파로돈탁스 액티브 검 리페어',
+    type: '신제품',
+    title: 'GSK(헤일리온) 파로돈탁스 액티브 검 리페어 약국 전용 출시 · 고함량 소다 짠맛 체크',
+    summary: '헤일리온 코리아가 탄산수소나트륨 67% 최대 함량과 1,400ppm 고불소를 적용한 약국 전용 잇몸 치약 액티브 검 리페어를 출시했으며, 민트향을 보완했으나 고함량 소다 특유의 짭조름한 맛·적은 거품 호불호와 약국 구매처 확인이 필요합니다.'
+  },
+  {
+    id: 'trend-20261230-ikea-gompyssling-sensor',
+    date: '2026.12.30',
+    brand: 'IKEA',
+    matchBrand: 'IKEA|이케아',
+    domain: '생활·수납',
+    safeDomain: '생활·수납',
+    safeAltCategory: '조명·거울',
+    searchKeyword: '이케아 옘퓌슬링 센서조명',
+    type: '신제품',
+    title: '이케아(IKEA) 초소형 무선 모션 센서등 옘퓌슬링(GÖMPYSSLING) 국내 전개 및 AA 별매 체크',
+    summary: '허브나 배선 없이 지름 7cm 원형 본체를 동봉 젤 패드로 붙여 10초 자동 소등되는 6천 원대 옘퓌슬링 센서조명이 전개 중이나, AA 건전지 1개 별매와 밝기·점등 시간 고정, 어두운 옷장·찬장 보조용 광량 한계를 확인해야 합니다.'
+  },
+  {
+    id: 'trend-20261230-dodot-quattro-motion',
+    date: '2026.12.30',
+    brand: 'DODOT',
+    matchBrand: 'DODOT|두닷',
+    domain: '공간·가구',
+    safeDomain: '공간·가구',
+    safeAltCategory: '책상·의자',
+    searchKeyword: '두닷 콰트로 모션데스크',
+    type: '신제품',
+    title: '두닷(DODOT) 콰트로 모션데스크 2단·3단 및 C타입 충전 노트북형 전개 · 깊이 800mm 체크',
+    summary: '최대 120kg 하중과 50dB 이하 듀얼모터·23mm E0 상판(깊이 800mm)을 갖춘 콰트로 모션데스크 라인업이 멀티탭형·노트북형으로 확대 중이나, 본체 무게와 800mm 상판 깊이 공간 차지, 최고 높이 미세 흔들림을 미리 확인해야 합니다.'
+  },
+  {
     id: 'trend-20261229-xiaomi-filter-mit',
     date: '2026.12.29',
     brand: 'XIAOMI',
@@ -124,57 +176,5 @@ export const BRAND_TRENDS = [
     type: '이슈·주의',
     title: '큐라프로스(큐라덴코리아) 2027 소비자가격 변동 공지 및 2026 에디션·DF820 단종 안내',
     summary: '큐라덴코리아가 2026년 12월 2027년도 대비 소비자가격 변동을 공지하고 DF820 치실 단종 및 CS 12460 벨벳·CS 5460 리사이클드 2026 에디션과 하이드로소닉 프로 공식 3년 보증 유통을 전개 중이므로 구매 전 공식 단가와 정품 보증 확인이 필요합니다.'
-  },
-  {
-    id: 'trend-20261221-logitech-mxmaster4',
-    date: '2026.12.21',
-    brand: 'Logitech',
-    matchBrand: 'Logitech|로지텍',
-    domain: '데스크테리어',
-    safeDomain: '데스크테리어',
-    safeAltCategory: '데스크테리어',
-    searchKeyword: '로지텍 MX Master 4',
-    type: '이슈·주의',
-    title: '로지텍 MX Master 4 라인업 확장 및 Logi Options+ 절전 해제 연결·드래그 오류 점검',
-    summary: '햅틱 피드백과 액션 링이 적용된 MX Master 4와 스페셜 에디션이 국내 유통 중이나, Logi Options+ 절전 해제 후 연결 끊김·드래그 풀림·블루투스 페어링 오류가 보고된 환경에서는 앱 최신 패치와 Logi Bolt 수신기 포트 재설정이 필요합니다.'
-  },
-  {
-    id: 'trend-20261221-muji-bamboostool',
-    date: '2026.12.21',
-    brand: 'MUJI',
-    matchBrand: 'MUJI|무인양품',
-    domain: '공간·가구',
-    safeDomain: '공간·가구',
-    safeAltCategory: '책상·의자',
-    searchKeyword: '무인양품 대나무 폴딩 스툴',
-    type: '이슈·주의',
-    title: '무인양품(MUJI) 대나무 폴딩 스툴 · S형 금속 부속 강도 부족 자발적 리콜 재확인',
-    summary: '국가기술표준원 제품안전정보센터에 자발적 리콜(2025.02.21 공표)로 등록된 무인양품 대나무 폴딩 스툴(품번 4550344172223·4550583497897 등)은 금속 고정 부속 결함으로 사용 중 다리가 접힐 위험이 있어 보유·중고 구매 시 즉시 사용을 멈추고 환불을 확인해야 합니다.'
-  },
-  {
-    id: 'trend-20261221-marvis-counterfeit',
-    date: '2026.12.21',
-    brand: 'MARVIS',
-    matchBrand: 'MARVIS|마비스',
-    domain: '구강·욕실케어',
-    safeDomain: '구강·욕실케어',
-    safeAltCategory: '구강·욕실케어',
-    searchKeyword: '마비스 치약 정품',
-    type: '이슈·주의',
-    title: '마비스(MARVIS) 치약 오픈마켓 위조(가품) 단속 속 비공식 저가 직구 주의',
-    summary: '특허청·식약처 단속에서 마비스 자스민 민트 등 해외 수입 치약 위조품이 적발되고 마비스코리아가 AI 위조품 모니터링을 강화함에 따라, 지나치게 저렴한 비공식 직구·오픈마켓 판매분은 성분 안전성이 불확실해 공식 수입원 확인이 필수입니다.'
-  },
-  {
-    id: 'trend-20261221-karcher-oc-lineup',
-    date: '2026.12.21',
-    brand: 'KARCHER',
-    matchBrand: 'KARCHER|카처',
-    domain: '집청소·세탁',
-    safeDomain: '집청소·세탁',
-    safeAltCategory: '집청소·세탁',
-    searchKeyword: '카처 OC 3 Foldable',
-    type: '신제품',
-    title: '카처(KÄRCHER) 무선 휴대용 세척기 OC 3 Foldable · OC Handy Compact 활용 확대',
-    summary: '접이식 8L 물탱크·USB-C 충전을 적용한 OC 3 Foldable과 페트병 직결형 OC Handy Compact가 베란다·아웃도어 청소용으로 주목받고 있으나, 고압이 아닌 저압 세척기이므로 찌든 때 용도 구분과 정식 KC 인증 정품 여부 확인이 필요합니다.'
   }
 ];
