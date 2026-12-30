@@ -22,6 +22,58 @@ export const BRAND_WATCHLIST = [
 
 export const BRAND_TRENDS = [
   {
+    id: 'trend-20261231-ikea-kajplats-matter',
+    date: '2026.12.31',
+    brand: 'IKEA',
+    matchBrand: 'IKEA|이케아',
+    domain: '생활·수납',
+    safeDomain: '생활·수납',
+    safeAltCategory: '조명·거울',
+    searchKeyword: '이케아 KAJPLATS 스마트 전구',
+    type: '신제품',
+    title: '이케아(IKEA) Matter over Thread 스마트 전구 KAJPLATS 전개 · 보더 라우터 필수 체크',
+    summary: '이케아가 Matter over Thread 규격 기반 KAJPLATS 스마트 전구(E26/E27·E14·GU10, 백색·컬러 스펙트럼)를 전개하며 애플 홈·구글 홈·스마트싱스 직접 연동을 지원하나, 일반 Wi-Fi 직결이 아닌 Thread 보더 라우터(디리게라·홈팟 등) 보유 여부와 소켓 규격 확인이 필수입니다.'
+  },
+  {
+    id: 'trend-20261231-keychron-k4-k10-ultra',
+    date: '2026.12.31',
+    brand: 'Keychron',
+    matchBrand: 'Keychron|키크론',
+    domain: '데스크테리어',
+    safeDomain: '데스크테리어',
+    safeAltCategory: '데스크테리어',
+    searchKeyword: '키크론 K4 Ultra K10 Ultra',
+    type: '신제품',
+    title: '키크론(Keychron) 8K ZMK 풀배열 K10 Ultra · 96% K4 Ultra 및 유선 자석축 eX75 TMR 출시',
+    summary: '키크론이 ZMK 펌웨어·4,000mAh 배터리(최대 600시간)·유무선 8,000Hz를 지원하는 K4 Ultra(96%)·K10 Ultra(108키)와 0.005mm 입력 지점 조절 유선 자석축 eX75 TMR을 출시했으며, K10 Ultra의 약 1.5kg 부피와 eX75 TMR의 무선 미지원 구성을 구분해 선택해야 합니다.'
+  },
+  {
+    id: 'trend-20261231-carepod-air-cube-one',
+    date: '2026.12.31',
+    brand: 'CAREPOD',
+    matchBrand: 'CAREPOD|케어팟',
+    domain: '소형가전·주방',
+    safeDomain: '소형가전·주방',
+    safeAltCategory: '소형가전·주방',
+    searchKeyword: '케어팟 에어 큐브 원 공기청정기',
+    type: '신제품',
+    title: '케어팟(CAREPOD) 방마다 두는 저소음 공기청정기 에어 큐브 원(AIR CUBE ONE) 전개',
+    summary: '케어팟이 침실·서재 등 약 11평형 개별 공간에 맞춘 3중 필터·최저 24dB 수면모드·스마트폰 앱 원격 제어 지원 공기청정기 에어 큐브 원을 전개 중이나, 원룸 전체나 대형 거실용 메인 청정기와 구분해 사용 면적과 필터 교체 유지비를 먼저 살펴봐야 합니다.'
+  },
+  {
+    id: 'trend-20261231-caldigit-element5-firmware',
+    date: '2026.12.31',
+    brand: 'CalDigit',
+    matchBrand: 'CalDigit|칼디짓',
+    domain: '데스크테리어',
+    safeDomain: '데스크테리어',
+    safeAltCategory: '데스크테리어',
+    searchKeyword: '칼디짓 엘리먼트 5 펌웨어',
+    type: '이슈·주의',
+    title: '칼디짓(CalDigit) Element 5 허브 펌웨어 v71.71 · TS5 계열 v71.1 안정화 업데이트 안내',
+    summary: '칼디짓이 Element 5 허브(v71.71)와 TS5·TS5 Plus(v71.1)의 외부 모니터 깜박임·연결 끊김 및 USB 안정화를 위한 썬더볼트 펌웨어 업데이트를 제공 중이며, macOS 환경에서는 개인정보 및 보안의 액세서리 허용 설정을 확인하고 통알루미늄 방열 발열 특성을 함께 인지해야 합니다.'
+  },
+  {
     id: 'trend-20261230-benq-screenbar-halo2',
     date: '2026.12.30',
     brand: 'BenQ',
@@ -124,57 +176,5 @@ export const BRAND_TRENDS = [
     type: '신제품',
     title: '이케아(IKEA) PS 2026 43종 · STOCKHOLM 2025 전개 및 충전기·보조배터리 리콜 상시 확인',
     summary: '이케아가 기능에 움직임을 더한 PS 2026 컬렉션(43종)과 천연 원목·라탄 소재의 STOCKHOLM 2025를 국내 전개 중인 가운데, 기존 바름프론트 보조배터리·오스크스토름 40W USB 충전기(20461199) 등 자발적 리콜 품목 보유 여부도 함께 점검해야 합니다.'
-  },
-  {
-    id: 'trend-20261224-keychron-ultra-firmware',
-    date: '2026.12.24',
-    brand: 'Keychron',
-    matchBrand: 'Keychron|키크론',
-    domain: '데스크테리어',
-    safeDomain: '데스크테리어',
-    safeAltCategory: '데스크테리어',
-    searchKeyword: '키크론 Q Ultra',
-    type: '이슈·주의',
-    title: '키크론(Keychron) Q·V Ultra 8K ZMK 시리즈 확장 및 Launcher 펌웨어 오적용 주의',
-    summary: '키크론이 8,000Hz 폴링레이트와 ZMK 기반 Q Ultra·V Ultra 라인업을 넓힌 가운데, 공식 지원 안내상 정상 작동 기기에 임의로 다른 배열이나 세대 펌웨어를 올리면 먹통 오류가 생길 수 있어 정확한 기판 버전 확인과 업데이트 후 초기화가 필수입니다.'
-  },
-  {
-    id: 'trend-20261224-ergotron-trace-mount',
-    date: '2026.12.24',
-    brand: 'Ergotron',
-    matchBrand: 'Ergotron|어고트론|에르고트론',
-    domain: '데스크테리어',
-    safeDomain: '데스크테리어',
-    safeAltCategory: '데스크테리어',
-    searchKeyword: '어고트론 TRACE 모니터암',
-    type: '신제품',
-    title: '어고트론(Ergotron) TRACE 모니터 마운트 · NX 라인업 유통 확대 및 최소 하중 체크',
-    summary: '직관적인 선형 이동과 15년 보증을 앞세운 어고트론 TRACE(최대 38인치·2.9~9.8kg 지원)와 실속형 NX 모니터암이 국내 작업 환경에 확대 유통 중이나, TRACE는 최소 하중 2.9kg 미달 모니터 붕뜸과 앞당김 시 시야 거리 축소를 먼저 확인해야 합니다.'
-  },
-  {
-    id: 'trend-20261224-desker-desk2-alpha2',
-    date: '2026.12.24',
-    brand: 'DESKER',
-    matchBrand: 'DESKER|데스커',
-    domain: '공간·가구',
-    safeDomain: '공간·가구',
-    safeAltCategory: '책상·의자',
-    searchKeyword: '데스커 컴퓨터데스크 2.0',
-    type: '신제품',
-    title: '데스커(DESKER) 컴퓨터데스크 2.0 일체형 상판 · 모션데스크 알파 2.0 배선홀 개선 리뉴얼',
-    summary: '데스커가 컴퓨터데스크 2.0에 분할선 없는 일체형 상판과 깊이 800mm 옵션을 적용하고, 모션데스크 알파 2.0에는 2중 충돌 방지·배선 트레이 중앙 홀을 더해 모니터암 설치 간섭을 줄였으므로 구형 재고와 2.0 리뉴얼 사양 구분이 필요합니다.'
-  },
-  {
-    id: 'trend-20261224-curaprox-notice-2026',
-    date: '2026.12.24',
-    brand: 'CURAPROX',
-    matchBrand: 'CURAPROX|큐라프로스|큐라프록스',
-    domain: '구강·욕실케어',
-    safeDomain: '구강·욕실케어',
-    safeAltCategory: '구강·욕실케어',
-    searchKeyword: '큐라프로스 하이드로소닉 프로',
-    type: '이슈·주의',
-    title: '큐라프로스(큐라덴코리아) 2027 소비자가격 변동 공지 및 2026 에디션·DF820 단종 안내',
-    summary: '큐라덴코리아가 2026년 12월 2027년도 대비 소비자가격 변동을 공지하고 DF820 치실 단종 및 CS 12460 벨벳·CS 5460 리사이클드 2026 에디션과 하이드로소닉 프로 공식 3년 보증 유통을 전개 중이므로 구매 전 공식 단가와 정품 보증 확인이 필요합니다.'
   }
 ];
