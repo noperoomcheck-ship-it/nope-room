@@ -1,4 +1,4 @@
-// NOPE! v9 — 338종 실상품 DB 연결 + 30문항 정밀 분기 + 14개 공간 처방 타입
+// NOPE! v9 — 344종 실상품 DB 연결 + 30문항 정밀 분기 + 14개 공간 처방 타입
 import { ITEMS_DB } from './products-db.js?v=nope125';
 import {
   STYLE_MOODS,
